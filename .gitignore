@@ -1,14 +1,33 @@
-# OS & editor artifacts
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
+# Rust build outputs
+/target
 
-# Platform artifacts
-.gradle/
-build/
-local.properties
+# Distribution and per-ABI build outputs
+/dist/
+/target-arm64-v8a/out/
+/target-arm64-v8a/work/
+/target-armeabi-v7a/out/
+/target-armeabi-v7a/work/
+/target-x86_64/out/
+/target-x86_64/work/
+
+# Android TV Gradle and IDE artifacts
+/ui-android-tv/.gradle/
+/ui-android-tv/build/
+/ui-android-tv/local.properties
+/ui-android-tv/src/main/jniLibs/
+
+# Signing keys and built packages
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pepk
 *.apk
 *.aab
-target/
+
+# Editor and OS files
+*.swp
+.DS_Store
+__pycache__/
+*.pyc

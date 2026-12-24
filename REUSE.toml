@@ -1,14 +1,29 @@
 # SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Copyright and license annotations for files that do not carry inline SPDX
-# headers (manifests, lockfiles, translations, images, and metadata).
+# Copyright and license annotations for files that cannot carry inline SPDX
+# comments (manifests, lockfiles, translations, images, and metadata).
 # Hand-written source and script files carry inline SPDX headers verified by
 # tools/check-spdx.sh and `reuse lint`.
 version = 1
 
+# Everything not listed below: the Android TV module's license.
 [[annotations]]
 path = "**"
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 The TotalDrop Contributors"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# The protocol libraries and the translations that totaldrop-l10n compiles
+# into itself.
+[[annotations]]
+path = [
+  "crates/totaldrop-crypto/**",
+  "crates/totaldrop-proto/**",
+  "crates/totaldrop-core/**",
+  "crates/totaldrop-l10n/**",
+  "l10n/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 The TotalDrop Contributors"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

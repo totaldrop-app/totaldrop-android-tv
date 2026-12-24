@@ -22,30 +22,31 @@
 
 ---
 
-> **Status: Standalone Split Bootstrap** — This repository isolates **TotalDrop for Android TV** out of [`totaldrop-app/totaldrop-android`](https://github.com/totaldrop-app/totaldrop-android) so ownership, CI, packaging, and contributor assignment stay cleanly separated. While open PRs in `totaldrop-app/totaldrop-android` complete co-maintainer review, code migration is tracked via Issues and the [TotalDrop Organization Kanban Board](https://github.com/orgs/totaldrop-app/projects/1).
-
 ## Scope & Architecture
 
-- **Category:** Android Living Room
-- **Technology Stack:** Kotlin, Jetpack Compose for TV (`androidx.tv`), Android Leanback launcher, Rust JNI/FFI (`totaldrop-core`)
-- **Cryptographic Boundary:** All cryptography (`CPace`, `Noise XXpsk3` + `ML-KEM-768`, `ChaCha20-Poly1305 STREAM`, `BLAKE3`, Ghost Ring `Ed25519 + ML-DSA-65`) and wire parsing reside strictly in [`totaldrop-core`](https://github.com/totaldrop-app/totaldrop-core) with `unsafe_code = "forbid"`.
-- **35-Language Parity:** User-facing text derives from [`totaldrop-core/l10n/`](https://github.com/totaldrop-app/totaldrop-core/tree/main/l10n) (including 4 RTL languages: `ar`, `fa`, `he`, `ur`).
-- **License:** `GPL-3.0-or-later` (verified automatically via REUSE 3.3 and `./tools/check-spdx.sh`).
+- **Category:** Android Living Room (Android TV & Google TV, API 31+)
+- **Technology Stack:** Kotlin, Jetpack Compose for TV (`androidx.tv`), Android Leanback launcher, audited Rust JNI bridge (`crates/totaldrop-tv-jni` -> `libtotaldrop_app_rust.so`)
+- **Cryptographic Boundary:** All cryptography (`CPace`, `Noise XXpsk3` + `ML-KEM-768`, `ChaCha20-Poly1305 STREAM`, `BLAKE3`, Ghost Ring `Ed25519 + ML-DSA-65`) and wire parsing reside strictly in `crates/totaldrop-{crypto,proto,core}` with `unsafe_code = "forbid"`.
+- **35-Language Parity:** Core localization catalogs (35 languages, including RTL `ar`, `fa`, `he`, `ur`) live in `l10n/` (`crates/totaldrop-l10n`), with TV Compose screen string wiring tracked as a follow-up.
+- **License:** `GPL-3.0-or-later` (`crates/totaldrop-{crypto,proto,core,l10n}` and `l10n/` dual-licensed `MIT OR Apache-2.0`; verified automatically via REUSE 3.3 and `./tools/check-spdx.sh`).
 
 ## Isolated Targets & Sub-Platforms
 
-- `subplatforms/tv-apk/arm64-v8a`
-- `subplatforms/tv-apk/armeabi-v7a`
-- `subplatforms/tv-apk/x86_64`
-- `subplatforms/tv-aab/universal`
+- `subplatforms/tv-apk/arm64-v8a` (`aarch64-linux-android`, 16 KB ELF page-aligned)
+- `subplatforms/tv-apk/armeabi-v7a` (`armv7-linux-androideabi`)
+- `subplatforms/tv-apk/x86_64` (`x86_64-linux-android`, 16 KB ELF page-aligned)
+- `subplatforms/tv-aab/universal` (Google Play TV bundle across all 3 ABIs)
 
 See [`subplatforms/README.md`](subplatforms/README.md) for isolation rules (`SOURCE_DATE_EPOCH`, `SHA256SUMS`, and Sigstore provenance).
 
-## Roadmap & Active Milestones
+## Local Verification
 
-1. Migrate `ui-android-tv` and `subplatforms/tv-apk/*` from `totaldrop-android` once pending PRs land.
-2. Verify 16 KB page-aligned native `.so` libraries across `arm64-v8a`, `armeabi-v7a`, and `x86_64`.
-3. Validate D-pad focus navigation, living-room QR code display, Android TV storage permissions, and 35-language RTL layouts.
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+./tools/check-spdx.sh
+```
 
 ## Contributing & Governance
 

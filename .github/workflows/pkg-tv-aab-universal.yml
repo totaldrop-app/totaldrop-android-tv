@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Dedicated sub-platform x CPU recipe & deterministic staging verification workflow
+# for `android-tv-aab-universal` (`totaldrop-android-tv`, ADR 0020).
+name: Package (tv-aab / universal)
+
+on:
+  pull_request:
+    paths:
+      - "subplatforms/tv-aab/universal/**"
+      - ".github/workflows/pkg-tv-aab-universal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pkg-tv-aab-universal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Build & Verify (tv-aab / universal)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate isolated sub-platform recipe (android-tv-aab-universal)
+        shell: bash
+        run: |
+          sh subplatforms/tv-aab/universal/build.sh --check-recipe
+          sh subplatforms/tv-aab/universal/verify.sh --check-recipe
+      - name: Stage deterministic sub-platform artifact & SHA256SUMS
+        shell: bash
+        env:
+          SOURCE_DATE_EPOCH: "1760000000"
+        run: |
+          stage_dir="$RUNNER_TEMP/stage-tv-aab-universal"
+          out_dir="$RUNNER_TEMP/dist-tv-aab-universal"
+          mkdir -p "$stage_dir" "$out_dir"
+          printf 'unit=%s\nsha=%s\n' "android-tv-aab-universal" "$GITHUB_SHA" >"$stage_dir/SOURCE_COMMIT.txt"
+          sh subplatforms/tv-aab/universal/build.sh --package-staged "$stage_dir" "$out_dir"
+          sh subplatforms/tv-aab/universal/verify.sh "$out_dir"
+      - name: Upload sub-platform artifact & SHA256SUMS
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-tv-aab-universal
+          path: |
+            ${{ runner.temp }}/dist-tv-aab-universal/totaldrop-tv-0.3.0-beta.7-universal.aab
+            ${{ runner.temp }}/dist-tv-aab-universal/SHA256SUMS
+          if-no-files-found: error
+      # Real compiled & signed release artifacts receive Sigstore OIDC build provenance
+      # exclusively in release workflows producing compiled binaries (never on metadata dry-runs).

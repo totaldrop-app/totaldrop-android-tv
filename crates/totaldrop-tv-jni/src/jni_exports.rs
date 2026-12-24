@@ -219,7 +219,9 @@ pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeRev
     name: JString<'local>,
 ) -> jstring {
     catch_unwind(AssertUnwindSafe(|| {
-        let raw = read_optional_jstring(&mut env, &name, MAX_JNI_TEXT_BYTES).unwrap_or_default();
+        let Some(raw) = read_optional_jstring(&mut env, &name, MAX_JNI_TEXT_BYTES) else {
+            return std::ptr::null_mut();
+        };
         let safe = bridge::reveal_controls(&raw);
         to_jstring(&mut env, &safe)
     }))
@@ -236,7 +238,9 @@ pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeSho
     text: JString<'local>,
 ) -> jstring {
     catch_unwind(AssertUnwindSafe(|| {
-        let raw = read_optional_jstring(&mut env, &text, MAX_JNI_TEXT_BYTES).unwrap_or_default();
+        let Some(raw) = read_optional_jstring(&mut env, &text, MAX_JNI_TEXT_BYTES) else {
+            return std::ptr::null_mut();
+        };
         let dto = bridge::shown_text(&raw);
         let json = serde_json::to_string(&dto).unwrap_or_default();
         to_jstring(&mut env, &json)

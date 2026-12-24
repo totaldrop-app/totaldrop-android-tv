@@ -247,7 +247,7 @@ internal object TvBridgeJson {
     fun parseShownText(json: String): TvShownText {
         val obj = JSONObject(json)
         return TvShownText(
-            text = obj.optString("text", ""),
+            text = obj.getString("text"),
             short = obj.optBoolean("short", false),
             hidden = obj.optBoolean("hidden", false),
         )
@@ -349,10 +349,10 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
     }
 
     override fun defaultServer(): String =
-        if (nativeAvailable) nativeDefaultServer() else DEFAULT_RENDEZVOUS_SERVER
+        resolveDefaultServer(if (nativeAvailable) nativeDefaultServer() else null)
 
     override fun maxTextBytes(): Long =
-        if (nativeAvailable) nativeMaxTextBytes() else 1_048_576L
+        resolveMaxTextBytes(if (nativeAvailable) nativeMaxTextBytes() else 0L)
 
     override fun normalizeCode(input: String): String? =
         if (nativeAvailable) nativeNormalizeCode(input) else null
@@ -361,15 +361,10 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
         if (nativeAvailable) nativeCodeFromLink(link) else null
 
     override fun revealControls(name: String): String =
-        if (nativeAvailable) nativeRevealControls(name) else revealControlsFallback(name)
+        resolveRevealControls(name, if (nativeAvailable) nativeRevealControls(name) else null)
 
     override fun shownText(text: String): TvShownText =
-        if (nativeAvailable) {
-            runCatching { TvBridgeJson.parseShownText(nativeShownTextJson(text)) }
-                .getOrElse { fallbackShownText(text) }
-        } else {
-            fallbackShownText(text)
-        }
+        resolveShownText(text, if (nativeAvailable) nativeShownTextJson(text) else null)
 
     override fun negotiateLocale(preferences: List<String>, available: List<String>): String? =
         if (nativeAvailable) {
@@ -417,7 +412,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
                 privacy = privacy,
                 stopperId = stopper.ptr,
             )
-            TvBridgeJson.parseSendSessionResult(json).getOrThrow()
+            parseNullableBridgeResult(json, TvBridgeJson::parseSendSessionResult).getOrThrow()
         }
     }
 
@@ -436,7 +431,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
                 privacy = privacy,
                 stopperId = stopper.ptr,
             )
-            TvBridgeJson.parseSendSessionResult(json).getOrThrow()
+            parseNullableBridgeResult(json, TvBridgeJson::parseSendSessionResult).getOrThrow()
         }
     }
 
@@ -460,7 +455,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
                 privacy = privacy,
                 stopperId = stopper.ptr,
             )
-            TvBridgeJson.parseIncomingOfferResult(json).getOrThrow()
+            parseNullableBridgeResult(json, TvBridgeJson::parseIncomingOfferResult).getOrThrow()
         }
     }
 
@@ -483,24 +478,9 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
         withContext(Dispatchers.IO) {
             ensureBridgeReady {
                 val json = nativeDeclineOfferJson(offer.handle)
-                TvBridgeJson.parseUnitResult(json).getOrThrow()
+                parseNullableBridgeResult(json, TvBridgeJson::parseUnitResult).getOrThrow()
             }
         }
-
-    private fun fallbackShownText(text: String): TvShownText {
-        val normalized = text.replace("\r\n", "\n")
-        val revealed = revealControlsFallback(normalized)
-        val truncated = if (revealed.length > SHOWN_CHARS_LIMIT) {
-            revealed.substring(0, SHOWN_CHARS_LIMIT)
-        } else {
-            revealed
-        }
-        return TvShownText(
-            text = truncated,
-            short = revealed.length > SHOWN_CHARS_LIMIT,
-            hidden = revealed != normalized,
-        )
-    }
 
     private inline fun <T> ensureBridgeReady(block: () -> T): Result<T> {
         if (!nativeAvailable) {
@@ -522,6 +502,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
 
     companion object {
         private const val DEFAULT_RENDEZVOUS_SERVER = "wss://rendezvous.totaldrop.app"
+        private const val DEFAULT_MAX_TEXT_BYTES = 1_048_576L
         private const val SHOWN_CHARS_LIMIT = 16 * 1024
 
         @Volatile
@@ -542,6 +523,52 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
             } catch (_: UnsatisfiedLinkError) {
                 false
             }
+
+        internal fun resolveDefaultServer(nativeResult: String?): String =
+            nativeResult?.takeIf { it.isNotBlank() } ?: DEFAULT_RENDEZVOUS_SERVER
+
+        internal fun resolveMaxTextBytes(nativeResult: Long): Long =
+            nativeResult.takeIf { it > 0L } ?: DEFAULT_MAX_TEXT_BYTES
+
+        internal fun resolveRevealControls(input: String, nativeResult: String?): String =
+            nativeResult ?: revealControlsFallback(input, preserveWhitespace = false)
+
+        internal fun resolveShownText(input: String, nativeJson: String?): TvShownText =
+            nativeJson
+                ?.let { runCatching { TvBridgeJson.parseShownText(it) }.getOrNull() }
+                ?: fallbackShownText(input)
+
+        internal fun <T> parseNullableBridgeResult(
+            json: String?,
+            parser: (String) -> Result<T>,
+        ): Result<T> =
+            if (json.isNullOrBlank()) {
+                Result.failure(
+                    TvTransferError(
+                        kind = TvErrorKind.Other,
+                        detail = "Native bridge returned no response.",
+                    ),
+                )
+            } else {
+                parser(json)
+            }
+
+        private fun fallbackShownText(text: String): TvShownText {
+            val normalized = text.replace("\r\n", "\n")
+            val revealed = revealControlsFallback(normalized, preserveWhitespace = true)
+            val codePoints = revealed.codePointCount(0, revealed.length)
+            val isShort = codePoints > SHOWN_CHARS_LIMIT
+            val truncated = if (isShort) {
+                revealed.substring(0, revealed.offsetByCodePoints(0, SHOWN_CHARS_LIMIT))
+            } else {
+                revealed
+            }
+            return TvShownText(
+                text = truncated,
+                short = isShort,
+                hidden = revealed != normalized,
+            )
+        }
 
         /**
          * Executes a blocking native registration call on [dispatcher], capturing any
@@ -638,8 +665,15 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
                 awaitClose { }
             }.buffer(Channel.UNLIMITED)
 
-        /** Defensive display sanitizer used only if JNI failed to load; names BiDi/control chars. */
-        internal fun revealControlsFallback(input: String): String = buildString(input.length) {
+        /**
+         * Defensive display sanitizer used if JNI failed to load or returned null.
+         * Escapes `\n` and `\t` by default to match `totaldrop_l10n::reveal_controls`;
+         * pass `preserveWhitespace = true` only for message bodies (`reveal_text`).
+         */
+        internal fun revealControlsFallback(
+            input: String,
+            preserveWhitespace: Boolean = false,
+        ): String = buildString(input.length) {
             input.codePoints().forEach { cp ->
                 val keepJoiner = cp == 0x200C || cp == 0x200D
                 val isHidden = !keepJoiner && (
@@ -654,7 +688,8 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
                             else -> false
                         }
                     )
-                if (isHidden && cp != '\n'.code && cp != '\t'.code) {
+                val keepWhitespace = preserveWhitespace && (cp == '\n'.code || cp == '\t'.code)
+                if (isHidden && !keepWhitespace) {
                     append(String.format(Locale.ROOT, "<U+%04X>", cp))
                 } else {
                     appendCodePoint(cp)
@@ -662,8 +697,9 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
             }
         }
 
+        // All jstring exports in jni_exports.rs return null on OOM or caught panic.
         @JvmStatic
-        private external fun nativeDefaultServer(): String
+        private external fun nativeDefaultServer(): String?
 
         @JvmStatic
         private external fun nativeMaxTextBytes(): Long
@@ -675,10 +711,10 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
         private external fun nativeCodeFromLink(link: String): String?
 
         @JvmStatic
-        private external fun nativeRevealControls(name: String): String
+        private external fun nativeRevealControls(name: String): String?
 
         @JvmStatic
-        private external fun nativeShownTextJson(text: String): String
+        private external fun nativeShownTextJson(text: String): String?
 
         @JvmStatic
         private external fun nativeNegotiateLocaleJson(
@@ -708,7 +744,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
             strong: Boolean,
             privacy: Boolean,
             stopperId: Long,
-        ): String
+        ): String?
 
         @JvmStatic
         private external fun nativePrepareSendTextJson(
@@ -717,7 +753,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
             strong: Boolean,
             privacy: Boolean,
             stopperId: Long,
-        ): String
+        ): String?
 
         @JvmStatic
         private external fun nativeRunSend(
@@ -732,7 +768,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
             code: String,
             privacy: Boolean,
             stopperId: Long,
-        ): String
+        ): String?
 
         @JvmStatic
         private external fun nativeAcceptOffer(
@@ -750,7 +786,7 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
         )
 
         @JvmStatic
-        private external fun nativeDeclineOfferJson(offerId: Long): String
+        private external fun nativeDeclineOfferJson(offerId: Long): String?
     }
 }
 

@@ -167,4 +167,109 @@ class TvFloorPercentAndBridgeTest {
         assertFalse(tvSessionAllowsNavigation(receiveCanAcceptLink = true, sendBusy = true))
         assertFalse(tvSessionAllowsNavigation(receiveCanAcceptLink = false, sendBusy = true))
     }
+
+    @Test
+    fun `resolveDefaultServer falls back on null or blank JNI return`() {
+        assertEquals(
+            "wss://rendezvous.totaldrop.app",
+            NativeTotalDropRustBridge.resolveDefaultServer(null),
+        )
+        assertEquals(
+            "wss://rendezvous.totaldrop.app",
+            NativeTotalDropRustBridge.resolveDefaultServer("   "),
+        )
+        assertEquals(
+            "wss://custom.example",
+            NativeTotalDropRustBridge.resolveDefaultServer("wss://custom.example"),
+        )
+    }
+
+    @Test
+    fun `resolveMaxTextBytes falls back on zero or negative JNI panic return`() {
+        assertEquals(1_048_576L, NativeTotalDropRustBridge.resolveMaxTextBytes(0L))
+        assertEquals(1_048_576L, NativeTotalDropRustBridge.resolveMaxTextBytes(-1L))
+        assertEquals(65_536L, NativeTotalDropRustBridge.resolveMaxTextBytes(65_536L))
+    }
+
+    @Test
+    fun `resolveRevealControls falls back to BiDi sanitizer and escapes newline and tab on null JNI return`() {
+        val sanitized = NativeTotalDropRustBridge.resolveRevealControls("a\u202Eb\nc\td\re", null)
+        assertEquals("a<U+202E>b<U+000A>c<U+0009>d<U+000D>e", sanitized)
+        assertFalse(sanitized.contains('\u202E'))
+        assertFalse(sanitized.contains('\n'))
+        assertFalse(sanitized.contains('\t'))
+        assertFalse(sanitized.contains('\r'))
+        assertEquals("clean", NativeTotalDropRustBridge.resolveRevealControls("a\u202Eb", "clean"))
+    }
+
+    @Test
+    fun `resolveShownText falls back safely on null, blank, missing field, or invalid JSON`() {
+        val fromNull = NativeTotalDropRustBridge.resolveShownText("hi\u202E!", null)
+        assertEquals("hi<U+202E>!", fromNull.text)
+        assertTrue(fromNull.hidden)
+        assertFalse(fromNull.short)
+
+        val fromBlank = NativeTotalDropRustBridge.resolveShownText("ok\r\nline\tindented\rover", "")
+        assertEquals("ok\nline\tindented<U+000D>over", fromBlank.text)
+        assertTrue(fromBlank.hidden)
+
+        val fromEmptyObj = NativeTotalDropRustBridge.resolveShownText("fallback", "{}")
+        assertEquals("fallback", fromEmptyObj.text)
+        assertFalse(fromEmptyObj.hidden)
+
+        val fromInvalid = NativeTotalDropRustBridge.resolveShownText("plain", "{broken")
+        assertEquals("plain", fromInvalid.text)
+
+        val fromNative = NativeTotalDropRustBridge.resolveShownText(
+            "ignored",
+            """{"text":"native","short":true,"hidden":false}""",
+        )
+        assertEquals(TvShownText(text = "native", short = true, hidden = false), fromNative)
+    }
+
+    @Test
+    fun `resolveShownText fallback truncates on Unicode code point boundaries without splitting surrogate pairs`() {
+        val prefix = "a".repeat(16 * 1024 - 1)
+        val emoji = "\uD83D\uDE00" // U+1F600 (2 UTF-16 code units, 1 code point)
+        val overLimit = "$prefix${emoji}Z"
+        val shown = NativeTotalDropRustBridge.resolveShownText(overLimit, null)
+        assertTrue(shown.short)
+        assertEquals(16 * 1024, shown.text.codePointCount(0, shown.text.length))
+        assertTrue(shown.text.endsWith(emoji))
+        assertFalse(Character.isHighSurrogate(shown.text.last()))
+    }
+
+    @Test
+    fun `parseNullableBridgeResult converts null, blank, or invalid JNI response into Other error`() {
+        val fromNull = NativeTotalDropRustBridge.parseNullableBridgeResult(
+            null,
+            TvBridgeJson::parseSendSessionResult,
+        )
+        assertTrue(fromNull.isFailure)
+        val nullErr = fromNull.exceptionOrNull() as? TvTransferError
+        assertNotNull(nullErr)
+        assertEquals(TvErrorKind.Other, nullErr?.kind)
+        assertEquals("Native bridge returned no response.", nullErr?.detail)
+
+        val fromBlank = NativeTotalDropRustBridge.parseNullableBridgeResult(
+            "   ",
+            TvBridgeJson::parseSendSessionResult,
+        )
+        assertTrue(fromBlank.isFailure)
+        assertEquals("Native bridge returned no response.", (fromBlank.exceptionOrNull() as? TvTransferError)?.detail)
+
+        val fromMalformed = NativeTotalDropRustBridge.parseNullableBridgeResult(
+            "{bad",
+            TvBridgeJson::parseSendSessionResult,
+        )
+        assertTrue(fromMalformed.isFailure)
+        assertEquals(TvErrorKind.Other, (fromMalformed.exceptionOrNull() as? TvTransferError)?.kind)
+
+        val ok = NativeTotalDropRustBridge.parseNullableBridgeResult(
+            """{"ok":{"handle":7,"code":"7-harbor-rocket","items":1,"totalBytes":10}}""",
+            TvBridgeJson::parseSendSessionResult,
+        )
+        assertTrue(ok.isSuccess)
+        assertEquals(7L, ok.getOrThrow().handle)
+    }
 }

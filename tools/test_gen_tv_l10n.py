@@ -163,6 +163,73 @@ class EscapingAndPluralTest(unittest.TestCase):
                 "{c, plural, other{{d, plural, other{x}}}}"
             )
 
+    def test_exact_fallback_quantity_follows_cldr_rules(self) -> None:
+        self.assertEqual(gen_tv_l10n.exact_fallback_quantity("fr", "0", "ctx"), "one")
+        self.assertEqual(gen_tv_l10n.exact_fallback_quantity("pt", "0", "ctx"), "one")
+        self.assertEqual(
+            gen_tv_l10n.exact_fallback_quantity("pt-BR", "0", "ctx"), "one"
+        )
+        self.assertEqual(
+            gen_tv_l10n.exact_fallback_quantity("pt-PT", "0", "ctx"), "other"
+        )
+        self.assertEqual(gen_tv_l10n.exact_fallback_quantity("ar", "0", "ctx"), "zero")
+        self.assertEqual(gen_tv_l10n.exact_fallback_quantity("ru", "0", "ctx"), "many")
+        self.assertEqual(gen_tv_l10n.exact_fallback_quantity("ro", "0", "ctx"), "few")
+        self.assertEqual(gen_tv_l10n.exact_fallback_quantity("en", "0", "ctx"), "other")
+        self.assertEqual(gen_tv_l10n.exact_fallback_quantity("ja", "1", "ctx"), "other")
+        with self.assertRaisesRegex(ValueError, "no CLDR cardinal fallback"):
+            gen_tv_l10n.exact_fallback_quantity("xx", "0", "ctx")
+
+    def test_french_omitted_exact_zero_falls_back_to_one(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir = root / "l10n" / "app"
+            arb_dir.mkdir(parents=True)
+            en = _base_en_arb()
+            en["sendDoneBody"] = (
+                "{count, plural, =0{No files.} =1{One file.} other{{count} files.}}"
+            )
+            (arb_dir / "app_en.arb").write_text(json.dumps(en), encoding="utf-8")
+            (arb_dir / "app_fr.arb").write_text(
+                json.dumps(
+                    {
+                        "@@locale": "fr",
+                        "sendDoneBody": (
+                            "{count, plural, one{{count} fichier.} other{{count} fichiers.}}"
+                        ),
+                    }
+                ),
+                encoding="utf-8",
+            )
+            status_path = root / "l10n" / "status.json"
+            status_path.write_text(
+                json.dumps(
+                    {
+                        "critical": [],
+                        "languages": {"fr": {"reviewed": False, "draft": []}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            res_dir = root / "res"
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(res_dir),
+                    ]
+                ),
+                0,
+            )
+            fr_root = ET.parse(res_dir / "values-fr" / "l10n.xml").getroot()
+            fr_strings = {el.attrib["name"]: el.text for el in fr_root.findall("string")}
+            self.assertEqual(fr_strings["send_done_body_eq_0"], "%1$d fichier.")
+            self.assertEqual(fr_strings["send_done_body_eq_1"], "%1$d fichier.")
+
 
 class GeneratorIntegrationTest(unittest.TestCase):
     def _write_fixture(self, root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:

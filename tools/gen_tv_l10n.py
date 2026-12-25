@@ -126,7 +126,39 @@ SELECTOR_TO_QUANTITY = {
     "other": "other",
 }
 EXACT_SELECTORS = {"=0": "0", "=1": "1"}
-EXACT_FALLBACK_QUANTITY = {"0": "zero", "1": "one"}
+# CLDR cardinal plural categories for integers 0 and 1 across all 37 TotalDrop
+# ARB locales (verified against ICU Intl.PluralRules). Unknown locales fail
+# closed when an explicit =0/=1 branch is omitted.
+CLDR_EXACT_FALLBACK: dict[str, dict[str, str]] = {
+    "ar": {"0": "zero", "1": "one"},
+    **dict.fromkeys(
+        ("bn", "fa", "fr", "hi", "pt", "pt-BR"), {"0": "one", "1": "one"}
+    ),
+    **dict.fromkeys(("pl", "ru", "uk"), {"0": "many", "1": "one"}),
+    "ro": {"0": "few", "1": "one"},
+    **dict.fromkeys(
+        (
+            "cs", "da", "de", "el", "en", "es", "fi", "he", "hu",
+            "it", "nb", "nl", "pt-PT", "sv", "sw", "tr", "ur",
+        ),
+        {"0": "other", "1": "one"},
+    ),
+    **dict.fromkeys(
+        ("id", "ja", "ko", "ms", "th", "vi", "zh", "zh-Hans", "zh-Hant"),
+        {"0": "other", "1": "other"},
+    ),
+}
+
+
+def exact_fallback_quantity(tag: str, exact_num: str, context: str) -> str:
+    """Return the CLDR cardinal quantity for integer ``exact_num`` in ``tag``."""
+    mapping = CLDR_EXACT_FALLBACK.get(tag)
+    if mapping is None or exact_num not in mapping:
+        raise ValueError(
+            f"{context}: no CLDR cardinal fallback for ={exact_num} in locale '{tag}'; "
+            "add an explicit selector branch or extend CLDR_EXACT_FALLBACK"
+        )
+    return mapping[exact_num]
 _PLACEHOLDER_TOKEN_RE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 _PLURAL_HEADER_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*,\s*plural\s*,\s*", re.S)
 _LOCALE_TAG_RE = re.compile(r"^[a-z]{2,3}(?:_[A-Z][a-z]{3}|_[A-Z]{2})?$")
@@ -567,10 +599,10 @@ def build_outputs(
                         if exact_num in parsed.exact:
                             branch_text = parsed.exact[exact_num]
                         else:
-                            # Populate sibling _eq_N from this locale's matching
-                            # CLDR branch (or `other`) so Android never falls
-                            # back to English values/l10n.xml for fr/ar/ru/etc.
-                            fb_qty = EXACT_FALLBACK_QUANTITY.get(exact_num, "other")
+                            # Populate sibling _eq_N using this locale's CLDR
+                            # cardinal rule (or `other` if that category is
+                            # absent) so Android never leaks English text.
+                            fb_qty = exact_fallback_quantity(tag, exact_num, context)
                             branch_text = parsed.quantities.get(
                                 fb_qty, parsed.quantities["other"]
                             )

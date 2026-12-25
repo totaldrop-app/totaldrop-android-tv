@@ -264,17 +264,22 @@ fun TotalDropTvApp(
     var selectedTab by remember { mutableIntStateOf(0) }
     var privacyRelayOnly by remember { mutableStateOf(false) }
     var receiveCanAcceptLink by remember { mutableStateOf(true) }
+    var sendBusy by remember { mutableStateOf(false) }
     var prefilledReceiveCode by remember { mutableStateOf<String?>(null) }
     var linkBannerMessage by remember { mutableStateOf<String?>(null) }
 
     val receiveTabFocus = remember { FocusRequester() }
     val tabs = listOf("Receive", "Send")
+    val canLeaveActiveScreen = tvSessionAllowsNavigation(
+        receiveCanAcceptLink = receiveCanAcceptLink,
+        sendBusy = sendBusy,
+    )
 
     // Route incoming App Links (#445, T19) strictly via Rust codeFromLink.
     LaunchedEffect(pendingLink?.id) {
         val link = pendingLink ?: return@LaunchedEffect
         onConsumePendingLink()
-        if (!receiveCanAcceptLink) {
+        if (!tvSessionAllowsNavigation(receiveCanAcceptLink, sendBusy)) {
             linkBannerMessage =
                 "Link ignored while a transfer, pending offer, or received text is active."
             return@LaunchedEffect
@@ -325,8 +330,22 @@ fun TotalDropTvApp(
                         tabs.forEachIndexed { index, title ->
                             Tab(
                                 selected = selectedTab == index,
-                                onFocus = { selectedTab = index },
-                                onClick = { selectedTab = index },
+                                onFocus = {
+                                    // Never dispose an active transfer, pending offer, or
+                                    // received text just because D-pad focus crosses the tab.
+                                    if (canLeaveActiveScreen) {
+                                        selectedTab = index
+                                    }
+                                },
+                                onClick = {
+                                    if (selectedTab == index) return@Tab
+                                    if (canLeaveActiveScreen) {
+                                        selectedTab = index
+                                    } else {
+                                        linkBannerMessage =
+                                            "Finish or stop the active transfer before switching tabs."
+                                    }
+                                },
                                 modifier = if (index == 0) {
                                     Modifier.focusRequester(receiveTabFocus)
                                 } else {
@@ -399,12 +418,22 @@ fun TotalDropTvApp(
                         serverUrl = bridge.defaultServer(),
                         privacyRelayOnly = privacyRelayOnly,
                         browseRoot = downloadsDirectory,
+                        onBusyChanged = { sendBusy = it },
                     )
                 }
             }
         }
     }
 }
+
+/**
+ * Returns true only when neither Receive nor Send holds an active transfer,
+ * unanswered incoming offer, or unsaved received text note.
+ */
+internal fun tvSessionAllowsNavigation(
+    receiveCanAcceptLink: Boolean,
+    sendBusy: Boolean,
+): Boolean = receiveCanAcceptLink && !sendBusy
 
 private fun hasEmptyCodePortion(link: String): Boolean =
     link == "totaldrop://r" ||

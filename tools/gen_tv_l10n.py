@@ -4,7 +4,8 @@
 """Generate Android XML string resources and locales_config.xml for Android TV.
 
 Reads ``l10n/app/app_*.arb`` and ``l10n/status.json`` and writes:
-- ``<res-dir>/values*/l10n.xml`` (with ``<string>`` and ``<plurals>`` entries)
+- ``<res-dir>/values*/l10n.xml`` (with ``<string>``, ``<plurals>``, and sibling
+  ``<name>_eq_<n>`` strings for exact ICU selectors such as ``=0`` and ``=1``)
 - ``<res-dir>/xml/locales_config.xml``
 
 Enforces TotalDrop's ``status.json`` critical-string gate (ADR 0008): keys
@@ -118,17 +119,25 @@ TV_STRING_KEYS: dict[str, str] = {
 CLDR_QUANTITY_ORDER = ("zero", "one", "two", "few", "many", "other")
 SELECTOR_TO_QUANTITY = {
     "zero": "zero",
-    "=0": "zero",
     "one": "one",
-    "=1": "one",
     "two": "two",
     "few": "few",
     "many": "many",
     "other": "other",
 }
+EXACT_SELECTORS = {"=0": "0", "=1": "1"}
+EXACT_FALLBACK_QUANTITY = {"0": "zero", "1": "one"}
 _PLACEHOLDER_TOKEN_RE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 _PLURAL_HEADER_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*,\s*plural\s*,\s*", re.S)
 _LOCALE_TAG_RE = re.compile(r"^[a-z]{2,3}(?:_[A-Z][a-z]{3}|_[A-Z]{2})?$")
+
+
+@dataclass(frozen=True)
+class ParsedPlural:
+    prefix: str
+    quantities: dict[str, str]
+    exact: dict[str, str]
+    suffix: str
 
 
 @dataclass(frozen=True)
@@ -249,13 +258,14 @@ def _find_matching_brace(text: str, open_idx: int) -> int:
     raise ValueError(f"Unbalanced '{{' in ICU message: {text!r}")
 
 
-def parse_icu_plural(text: str) -> tuple[str, dict[str, str], str] | None:
+def parse_icu_plural(text: str) -> ParsedPlural | None:
     """Parse a single top-level ICU ``{var, plural, ...}`` expression.
 
-    Returns ``(prefix, {quantity: branch_text}, suffix)`` or ``None`` when the
-    string has no ICU plural block. Raises ``ValueError`` for malformed syntax,
-    nested plurals, unknown selectors, duplicate Android quantities, or missing
-    ``other``.
+    Returns a :class:`ParsedPlural` keeping exact-number selectors (``=0``,
+    ``=1``) separate from CLDR grammatical quantities (``zero``..``other``), or
+    ``None`` when the string has no ICU plural block. Raises ``ValueError`` for
+    malformed syntax, nested plurals, unknown selectors, duplicate entries, or
+    missing ``other``.
     """
     idx = 0
     found: tuple[int, int, str] | None = None
@@ -282,7 +292,8 @@ def parse_icu_plural(text: str) -> tuple[str, dict[str, str], str] | None:
     start_idx, close_idx, body = found
     prefix = text[:start_idx]
     suffix = text[close_idx + 1 :]
-    branches: dict[str, str] = {}
+    quantities: dict[str, str] = {}
+    exact: dict[str, str] = {}
     pos = 0
     while pos < len(body):
         while pos < len(body) and body[pos].isspace():
@@ -301,19 +312,34 @@ def parse_icu_plural(text: str) -> tuple[str, dict[str, str], str] | None:
         branch_text = body[pos + 1 : branch_close]
         if ", plural," in branch_text:
             raise ValueError(f"Nested plural unsupported: {text!r}")
-        quantity = SELECTOR_TO_QUANTITY.get(selector)
-        if quantity is None:
-            raise ValueError(f"Unsupported plural selector '{selector}' in {text!r}")
-        if quantity in branches:
-            raise ValueError(
-                f"Duplicate Android plural quantity '{quantity}' in {text!r}"
-            )
-        branches[quantity] = branch_text
+        if selector in EXACT_SELECTORS:
+            exact_num = EXACT_SELECTORS[selector]
+            if exact_num in exact:
+                raise ValueError(
+                    f"Duplicate exact plural selector '{selector}' in {text!r}"
+                )
+            exact[exact_num] = branch_text
+        else:
+            quantity = SELECTOR_TO_QUANTITY.get(selector)
+            if quantity is None:
+                raise ValueError(
+                    f"Unsupported plural selector '{selector}' in {text!r}"
+                )
+            if quantity in quantities:
+                raise ValueError(
+                    f"Duplicate Android plural quantity '{quantity}' in {text!r}"
+                )
+            quantities[quantity] = branch_text
         pos = branch_close + 1
 
-    if "other" not in branches:
+    if "other" not in quantities:
         raise ValueError(f"ICU plural missing required 'other' branch: {text!r}")
-    return prefix, branches, suffix
+    return ParsedPlural(
+        prefix=prefix,
+        quantities=quantities,
+        exact=exact,
+        suffix=suffix,
+    )
 
 
 def extract_placeholders(en_data: dict[str, Any], key: str) -> list[PlaceholderSpec]:
@@ -469,6 +495,7 @@ def build_outputs(
 
     key_placeholders: dict[str, list[PlaceholderSpec]] = {}
     key_is_plural: dict[str, bool] = {}
+    key_exact_selectors: dict[str, frozenset[str]] = {}
     for res_name, arb_key in TV_STRING_KEYS.items():
         en_val = en_data.get(arb_key)
         if not isinstance(en_val, str):
@@ -477,6 +504,9 @@ def build_outputs(
         parsed = parse_icu_plural(en_val)
         key_placeholders[res_name] = specs
         key_is_plural[res_name] = parsed is not None
+        key_exact_selectors[res_name] = (
+            frozenset(parsed.exact) if parsed is not None else frozenset()
+        )
 
     outputs: dict[pathlib.PurePosixPath, str] = {}
     for tag in sorted(arb_by_tag):
@@ -484,14 +514,23 @@ def build_outputs(
         entries: list[tuple[str, str | list[tuple[str, str]], bool]] = []
         for res_name, arb_key in TV_STRING_KEYS.items():
             raw_val = data.get(arb_key)
-            if raw_val is None:
-                continue
-            if not isinstance(raw_val, str):
-                raise ValueError(f"{tag}: '{arb_key}' must be a string")
-            use_english = tag != TEMPLATE_LOCALE and status.needs_english(
-                tag, arb_key, arb_by_tag
+            # Apply the critical-string gate before skipping missing keys so an
+            # unreviewed child locale (e.g. pt-BR) cannot inherit a reviewed
+            # parent locale (e.g. pt) when the child ARB omits the key.
+            is_gated = (
+                tag != TEMPLATE_LOCALE
+                and arb_key in status.critical
+                and (
+                    status.is_draft(tag, arb_key)
+                    or status.needs_english(tag, arb_key, arb_by_tag)
+                )
             )
-            effective_val = en_data[arb_key] if use_english else raw_val
+            if raw_val is None and not is_gated:
+                continue
+            if raw_val is not None and not isinstance(raw_val, str):
+                raise ValueError(f"{tag}: '{arb_key}' must be a string")
+            effective_val = en_data[arb_key] if is_gated else raw_val
+            assert isinstance(effective_val, str)
             specs = key_placeholders[res_name]
             context = f"{tag}:{arb_key}"
             if key_is_plural[res_name]:
@@ -500,26 +539,53 @@ def build_outputs(
                     # Non-plural languages (e.g. ja, ko, tr, zh) use a single
                     # `other` item inside <plurals> for Compose parity.
                     rendered = format_android_text(effective_val, specs, context)
-                    entries.append((res_name, [("other", rendered)], use_english))
+                    entries.append((res_name, [("other", rendered)], is_gated))
+                    exact_nums = sorted(key_exact_selectors[res_name], key=int)
+                    for exact_num in exact_nums:
+                        eq_name = f"{res_name}_eq_{exact_num}"
+                        if eq_name in TV_STRING_KEYS:
+                            raise ValueError(f"Resource name collision: {eq_name}")
+                        entries.append((eq_name, rendered, is_gated))
                 else:
-                    prefix, branches, suffix = parsed
                     items: list[tuple[str, str]] = []
                     for qty in CLDR_QUANTITY_ORDER:
-                        if qty not in branches:
+                        if qty not in parsed.quantities:
                             continue
-                        combined = f"{prefix}{branches[qty]}{suffix}"
+                        combined = f"{parsed.prefix}{parsed.quantities[qty]}{parsed.suffix}"
                         rendered = format_android_text(
                             combined, specs, f"{context}[{qty}]"
                         )
                         items.append((qty, rendered))
-                    entries.append((res_name, items, use_english))
+                    entries.append((res_name, items, is_gated))
+                    exact_nums = sorted(
+                        key_exact_selectors[res_name] | set(parsed.exact), key=int
+                    )
+                    for exact_num in exact_nums:
+                        eq_name = f"{res_name}_eq_{exact_num}"
+                        if eq_name in TV_STRING_KEYS:
+                            raise ValueError(f"Resource name collision: {eq_name}")
+                        if exact_num in parsed.exact:
+                            branch_text = parsed.exact[exact_num]
+                        else:
+                            # Populate sibling _eq_N from this locale's matching
+                            # CLDR branch (or `other`) so Android never falls
+                            # back to English values/l10n.xml for fr/ar/ru/etc.
+                            fb_qty = EXACT_FALLBACK_QUANTITY.get(exact_num, "other")
+                            branch_text = parsed.quantities.get(
+                                fb_qty, parsed.quantities["other"]
+                            )
+                        combined = f"{parsed.prefix}{branch_text}{parsed.suffix}"
+                        rendered = format_android_text(
+                            combined, specs, f"{context}[={exact_num}]"
+                        )
+                        entries.append((eq_name, rendered, is_gated))
             else:
                 if parse_icu_plural(effective_val) is not None:
                     raise ValueError(
                         f"{context}: unexpected plural syntax for non-plural key"
                     )
                 rendered = format_android_text(effective_val, specs, context)
-                entries.append((res_name, rendered, use_english))
+                entries.append((res_name, rendered, is_gated))
 
         if not entries:
             continue

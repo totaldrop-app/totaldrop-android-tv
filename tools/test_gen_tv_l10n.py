@@ -129,16 +129,33 @@ class EscapingAndPluralTest(unittest.TestCase):
             "Total: {files, plural, one{{files} file} other{{files} files}} · {size}"
         )
         assert parsed is not None
-        prefix, branches, suffix = parsed
-        self.assertEqual(prefix, "Total: ")
-        self.assertEqual(branches, {"one": "{files} file", "other": "{files} files"})
-        self.assertEqual(suffix, " · {size}")
+        self.assertEqual(parsed.prefix, "Total: ")
+        self.assertEqual(
+            parsed.quantities, {"one": "{files} file", "other": "{files} files"}
+        )
+        self.assertEqual(parsed.exact, {})
+        self.assertEqual(parsed.suffix, " · {size}")
+
+    def test_parse_icu_plural_keeps_exact_selectors_separate(self) -> None:
+        parsed = gen_tv_l10n.parse_icu_plural(
+            "{c, plural, =0{none} zero{zero-cat} =1{exact one} one{{c} file} other{{c} files}}"
+        )
+        assert parsed is not None
+        self.assertEqual(parsed.exact, {"0": "none", "1": "exact one"})
+        self.assertEqual(
+            parsed.quantities,
+            {"zero": "zero-cat", "one": "{c} file", "other": "{c} files"},
+        )
 
     def test_parse_icu_plural_rejects_bad_syntax(self) -> None:
         with self.assertRaisesRegex(ValueError, "missing required 'other'"):
             gen_tv_l10n.parse_icu_plural("{c, plural, one{{c} file}}")
+        with self.assertRaisesRegex(ValueError, "missing required 'other'"):
+            gen_tv_l10n.parse_icu_plural("{c, plural, =0{none} =1{one}}")
+        with self.assertRaisesRegex(ValueError, "Duplicate exact plural selector"):
+            gen_tv_l10n.parse_icu_plural("{c, plural, =1{a} =1{b} other{c}}")
         with self.assertRaisesRegex(ValueError, "Duplicate Android plural quantity"):
-            gen_tv_l10n.parse_icu_plural("{c, plural, =1{a} one{b} other{c}}")
+            gen_tv_l10n.parse_icu_plural("{c, plural, one{a} one{b} other{c}}")
         with self.assertRaisesRegex(ValueError, "Unsupported plural selector"):
             gen_tv_l10n.parse_icu_plural("{c, plural, =2{two} other{c}}")
         with self.assertRaisesRegex(ValueError, "Nested plural unsupported"):
@@ -202,6 +219,16 @@ class GeneratorIntegrationTest(unittest.TestCase):
                 {
                     "@@locale": "fr",
                     "itemsAndSize": "{count, plural, one{{count} élément} many{{count} d'éléments} other{{count} éléments}} · {size}",
+                    "sendDoneBody": "{count, plural, one{Le fichier est arrivé.} other{Tous les {count} fichiers sont arrivés.}}",
+                }
+            ),
+            encoding="utf-8",
+        )
+        (arb_dir / "app_ru.arb").write_text(
+            json.dumps(
+                {
+                    "@@locale": "ru",
+                    "sendDoneBody": "{count, plural, =1{Один файл.} one{{count} файл.} other{{count} файлов.}}",
                 }
             ),
             encoding="utf-8",
@@ -218,6 +245,7 @@ class GeneratorIntegrationTest(unittest.TestCase):
                         "pt-BR": {"reviewed": False, "draft": []},
                         "he": {"reviewed": False, "draft": []},
                         "fr": {"reviewed": False, "draft": []},
+                        "ru": {"reviewed": False, "draft": []},
                     },
                 }
             ),
@@ -265,11 +293,13 @@ class GeneratorIntegrationTest(unittest.TestCase):
             for xml_file in xml_files:
                 ET.parse(xml_file)
 
-            # Reviewed Turkish keeps translated critical string and wraps flat plural in <plurals>.
+            # Reviewed Turkish keeps translated critical string, wraps flat plural
+            # in <plurals>, and emits =1 separately as send_done_body_eq_1.
             tr_root = ET.parse(res_dir / "values-tr" / "l10n.xml").getroot()
             tr_strings = {el.attrib["name"]: el.text for el in tr_root.findall("string")}
             self.assertEqual(tr_strings["verification_title"], "Doğrulama kelimeleri")
             self.assertEqual(tr_strings["progress_percent"], "%%%1$d")
+            self.assertEqual(tr_strings["send_done_body_eq_1"], "Dosya sağlam ulaştı.")
             tr_plurals = {
                 el.attrib["name"]: {
                     item.attrib["quantity"]: item.text for item in el.findall("item")
@@ -281,10 +311,27 @@ class GeneratorIntegrationTest(unittest.TestCase):
             )
             self.assertEqual(
                 tr_plurals["send_done_body"],
-                {
-                    "one": "Dosya sağlam ulaştı.",
-                    "other": "%1$d dosya sağlam ulaştı.",
-                },
+                {"other": "%1$d dosya sağlam ulaştı."},
+            )
+
+            # Russian keeps =1 separate from CLDR `one` (which also matches 21).
+            ru_root = ET.parse(res_dir / "values-ru" / "l10n.xml").getroot()
+            ru_strings = {el.attrib["name"]: el.text for el in ru_root.findall("string")}
+            self.assertEqual(ru_strings["send_done_body_eq_1"], "Один файл.")
+            ru_plurals = {
+                item.attrib["quantity"]: item.text
+                for item in ru_root.find("plurals[@name='send_done_body']").findall("item")
+            }
+            self.assertEqual(
+                ru_plurals, {"one": "%1$d файл.", "other": "%1$d файлов."}
+            )
+
+            # French omits =1, so sibling send_done_body_eq_1 inherits French `one`
+            # rather than falling back to English values/l10n.xml.
+            fr_root = ET.parse(res_dir / "values-fr" / "l10n.xml").getroot()
+            fr_strings = {el.attrib["name"]: el.text for el in fr_root.findall("string")}
+            self.assertEqual(
+                fr_strings["send_done_body_eq_1"], "Le fichier est arrivé."
             )
 
             # Unreviewed Arabic and unreviewed pt-BR (even when parent pt is reviewed!)
@@ -330,7 +377,7 @@ class GeneratorIntegrationTest(unittest.TestCase):
                 el.attrib["{http://schemas.android.com/apk/res/android}name"]
                 for el in cfg_root
             ]
-            self.assertEqual(tags, ["ar", "en", "fr", "he", "pt", "pt-BR", "tr"])
+            self.assertEqual(tags, ["ar", "en", "fr", "he", "pt", "pt-BR", "ru", "tr"])
 
             # --check fails on stale files and write mode cleans them up.
             stale = res_dir / "values-xx" / "l10n.xml"
@@ -410,6 +457,42 @@ class GeneratorIntegrationTest(unittest.TestCase):
             tr_root = ET.parse(res_dir / "values-tr" / "l10n.xml").getroot()
             tr_strings = {el.attrib["name"]: el.text for el in tr_root.findall("string")}
             self.assertEqual(tr_strings["verification_title"], "Verification words")
+
+    def test_unreviewed_child_omitting_critical_key_emits_english(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir, status_path = self._write_fixture(root)
+            # Remove verificationTitle from unreviewed pt-BR while reviewed pt defines it.
+            (arb_dir / "app_pt_BR.arb").write_text(
+                json.dumps({"@@locale": "pt_BR", "done": "Concluído"}),
+                encoding="utf-8",
+            )
+            res_dir = root / "res"
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(res_dir),
+                    ]
+                ),
+                0,
+            )
+            pt_root = ET.parse(res_dir / "values-pt" / "l10n.xml").getroot()
+            pt_strings = {el.attrib["name"]: el.text for el in pt_root.findall("string")}
+            self.assertEqual(
+                pt_strings["verification_title"], "Palavras de verificação"
+            )
+            pt_br_root = ET.parse(res_dir / "values-pt-rBR" / "l10n.xml").getroot()
+            pt_br_strings = {
+                el.attrib["name"]: el.text for el in pt_br_root.findall("string")
+            }
+            self.assertEqual(pt_br_strings["verification_title"], "Verification words")
+            self.assertEqual(pt_br_strings["verification_hint"], "Check the four words.")
+            self.assertEqual(pt_br_strings["error_wrong_code"], "Wrong code.")
 
 
 if __name__ == "__main__":

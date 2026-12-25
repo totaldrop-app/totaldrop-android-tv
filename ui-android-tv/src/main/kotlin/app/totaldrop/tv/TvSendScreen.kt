@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -72,6 +73,7 @@ fun TvSendScreen(
     serverUrl: String,
     privacyRelayOnly: Boolean,
     browseRoot: File,
+    onBusyChanged: (Boolean) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
 
@@ -89,6 +91,14 @@ fun TvSendScreen(
     var bytesTotal by remember { mutableLongStateOf(0L) }
     var summary by remember { mutableStateOf<TvTransferSummary?>(null) }
     var failure by remember { mutableStateOf<TvTransferError?>(null) }
+
+    val isBusy = stage == TvSendStage.Preparing ||
+        stage == TvSendStage.WaitingForPeer ||
+        stage == TvSendStage.Transferring
+
+    LaunchedEffect(isBusy) {
+        onBusyChanged(isBusy)
+    }
 
     val availableFiles = remember(browseRoot.absolutePath, stage) {
         browseRoot.listFiles()
@@ -113,6 +123,7 @@ fun TvSendScreen(
 
     DisposableEffect(Unit) {
         onDispose {
+            onBusyChanged(false)
             stopActiveTransfer()
         }
     }

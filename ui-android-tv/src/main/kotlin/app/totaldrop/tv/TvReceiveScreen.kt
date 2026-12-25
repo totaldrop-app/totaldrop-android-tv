@@ -151,6 +151,7 @@ fun TvReceiveScreen(
 
     DisposableEffect(Unit) {
         onDispose {
+            onCanAcceptLinkChanged(true)
             stopActiveReceive()
         }
     }

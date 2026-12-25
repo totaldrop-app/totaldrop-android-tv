@@ -159,4 +159,12 @@ class TvFloorPercentAndBridgeTest {
         assertEquals(Result.success(77L), result)
         assertTrue(disposed.isEmpty())
     }
+
+    @Test
+    fun `tvSessionAllowsNavigation blocks tab switch and incoming links whenever Receive or Send is busy`() {
+        assertTrue(tvSessionAllowsNavigation(receiveCanAcceptLink = true, sendBusy = false))
+        assertFalse(tvSessionAllowsNavigation(receiveCanAcceptLink = false, sendBusy = false))
+        assertFalse(tvSessionAllowsNavigation(receiveCanAcceptLink = true, sendBusy = true))
+        assertFalse(tvSessionAllowsNavigation(receiveCanAcceptLink = false, sendBusy = true))
+    }
 }

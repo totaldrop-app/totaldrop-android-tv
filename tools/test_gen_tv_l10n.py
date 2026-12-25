@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Unit tests for tools/gen_tv_l10n.py."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gen_tv_l10n  # noqa: E402
+
+
+def _base_en_arb() -> dict[str, object]:
+    data: dict[str, object] = {"@@locale": "en"}
+    for arb_key in gen_tv_l10n.TV_STRING_KEYS.values():
+        data[arb_key] = f"en:{arb_key}"
+    data["receiveOfferSummary"] = (
+        "{files, plural, one{{files} file} other{{files} files}} · {size}"
+    )
+    data["@receiveOfferSummary"] = {
+        "placeholders": {
+            "files": {"type": "int", "format": "decimalPattern"},
+            "size": {"type": "String"},
+        }
+    }
+    data["itemsAndSize"] = (
+        "{count, plural, one{{count} item} other{{count} items}} · {size}"
+    )
+    data["@itemsAndSize"] = {
+        "placeholders": {
+            "count": {"type": "int", "format": "decimalPattern"},
+            "size": {"type": "String"},
+        }
+    }
+    data["sendDoneBody"] = (
+        "{count, plural, =1{The file arrived intact.} other{All {count} files arrived intact.}}"
+    )
+    data["@sendDoneBody"] = {
+        "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+    }
+    data["receiveAndMore"] = "and {count} more"
+    data["@receiveAndMore"] = {
+        "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+    }
+    data["receiveSaveTo"] = "Saved to {folder}"
+    data["@receiveSaveTo"] = {"placeholders": {"folder": {"type": "String"}}}
+    data["sendTextTooLong"] = "A text can be at most {size}."
+    data["@sendTextTooLong"] = {"placeholders": {"size": {"type": "String"}}}
+    data["progressPercent"] = "{percent}%"
+    data["@progressPercent"] = {
+        "placeholders": {"percent": {"type": "int", "format": "decimalPattern"}}
+    }
+    data["verificationTitle"] = "Verification words"
+    data["verificationHint"] = "Check the four words."
+    data["errorWrongCode"] = "Wrong code."
+    return data
+
+
+class LocaleFoldersTest(unittest.TestCase):
+    def test_locale_folder_mapping_matches_m3_conventions(self) -> None:
+        self.assertEqual(gen_tv_l10n.locale_folders("en"), ["values"])
+        self.assertEqual(gen_tv_l10n.locale_folders("tr"), ["values-tr"])
+        self.assertEqual(gen_tv_l10n.locale_folders("ar"), ["values-ar"])
+        self.assertEqual(gen_tv_l10n.locale_folders("fa"), ["values-fa"])
+        self.assertEqual(gen_tv_l10n.locale_folders("ur"), ["values-ur"])
+        self.assertEqual(
+            gen_tv_l10n.locale_folders("he"), ["values-he", "values-iw"]
+        )
+        self.assertEqual(
+            gen_tv_l10n.locale_folders("id"), ["values-id", "values-in"]
+        )
+        self.assertEqual(gen_tv_l10n.locale_folders("pt_BR"), ["values-pt-rBR"])
+        self.assertEqual(gen_tv_l10n.locale_folders("pt-PT"), ["values-pt-rPT"])
+        self.assertEqual(
+            gen_tv_l10n.locale_folders("zh_Hans"), ["values-b+zh+Hans"]
+        )
+        self.assertEqual(
+            gen_tv_l10n.locale_folders("zh-Hant"), ["values-b+zh+Hant"]
+        )
+
+    def test_rejects_invalid_and_traversal_locale_tags(self) -> None:
+        for bad in ("../etc", "en/../../x", "en_us", "123", "zh_Hans_CN", ""):
+            with self.assertRaisesRegex(ValueError, "Invalid locale tag"):
+                gen_tv_l10n.locale_folders(bad)
+        with tempfile.TemporaryDirectory() as tmp:
+            arb_dir = pathlib.Path(tmp)
+            (arb_dir / "app_en.arb").write_text(
+                json.dumps(_base_en_arb()), encoding="utf-8"
+            )
+            (arb_dir / "app_bad.arb").write_text(
+                json.dumps({"@@locale": "../escape"}), encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "invalid @@locale"):
+                gen_tv_l10n.load_arb_files(arb_dir)
+
+
+class EscapingAndPluralTest(unittest.TestCase):
+    def test_xml_and_android_escapes_and_percent(self) -> None:
+        specs = [
+            gen_tv_l10n.PlaceholderSpec("percent", 1, "d"),
+        ]
+        self.assertEqual(
+            gen_tv_l10n.format_android_text("{percent}%", specs, "test"),
+            "%1$d%%",
+        )
+        self.assertEqual(
+            gen_tv_l10n.format_android_text("@start 'a' \"b\" <c> & d\ne", [], "test"),
+            "\\@start \\'a\\' \\\"b\\\" &lt;c&gt; &amp; d\\ne",
+        )
+        self.assertEqual(
+            gen_tv_l10n.format_android_text("?query\\path", [], "test"),
+            "\\?query\\\\path",
+        )
+
+    def test_unknown_placeholder_and_unbalanced_brace_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "unknown placeholder"):
+            gen_tv_l10n.format_android_text("Hello {who}", [], "ctx")
+        with self.assertRaisesRegex(ValueError, "unbalanced brace"):
+            gen_tv_l10n.format_android_text("Hello {unclosed", [], "ctx")
+
+    def test_parse_icu_plural_supports_prefix_suffix_and_nested_placeholders(self) -> None:
+        parsed = gen_tv_l10n.parse_icu_plural(
+            "Total: {files, plural, one{{files} file} other{{files} files}} · {size}"
+        )
+        assert parsed is not None
+        prefix, branches, suffix = parsed
+        self.assertEqual(prefix, "Total: ")
+        self.assertEqual(branches, {"one": "{files} file", "other": "{files} files"})
+        self.assertEqual(suffix, " · {size}")
+
+    def test_parse_icu_plural_rejects_bad_syntax(self) -> None:
+        with self.assertRaisesRegex(ValueError, "missing required 'other'"):
+            gen_tv_l10n.parse_icu_plural("{c, plural, one{{c} file}}")
+        with self.assertRaisesRegex(ValueError, "Duplicate Android plural quantity"):
+            gen_tv_l10n.parse_icu_plural("{c, plural, =1{a} one{b} other{c}}")
+        with self.assertRaisesRegex(ValueError, "Unsupported plural selector"):
+            gen_tv_l10n.parse_icu_plural("{c, plural, =2{two} other{c}}")
+        with self.assertRaisesRegex(ValueError, "Nested plural unsupported"):
+            gen_tv_l10n.parse_icu_plural(
+                "{c, plural, other{{d, plural, other{x}}}}"
+            )
+
+
+class GeneratorIntegrationTest(unittest.TestCase):
+    def _write_fixture(self, root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
+        arb_dir = root / "l10n" / "app"
+        arb_dir.mkdir(parents=True)
+        (arb_dir / "app_en.arb").write_text(
+            json.dumps(_base_en_arb()), encoding="utf-8"
+        )
+        (arb_dir / "app_tr.arb").write_text(
+            json.dumps(
+                {
+                    "@@locale": "tr",
+                    "verificationTitle": "Doğrulama kelimeleri",
+                    "receiveOfferSummary": "{files} dosya · {size}",
+                    "progressPercent": "%{percent}",
+                    "sendDoneBody": "{count, plural, =1{Dosya sağlam ulaştı.} other{{count} dosya sağlam ulaştı.}}",
+                }
+            ),
+            encoding="utf-8",
+        )
+        (arb_dir / "app_ar.arb").write_text(
+            json.dumps(
+                {
+                    "@@locale": "ar",
+                    "verificationTitle": "كلمات التحقق",
+                    "receiveOfferSummary": "{files, plural, zero{لا ملفات} one{ملف واحد} two{ملفان} few{{files} ملفات} many{{files} ملفًا} other{{files} ملف}} · {size}",
+                }
+            ),
+            encoding="utf-8",
+        )
+        (arb_dir / "app_pt.arb").write_text(
+            json.dumps(
+                {
+                    "@@locale": "pt",
+                    "verificationTitle": "Palavras de verificação",
+                }
+            ),
+            encoding="utf-8",
+        )
+        (arb_dir / "app_pt_BR.arb").write_text(
+            json.dumps(
+                {
+                    "@@locale": "pt_BR",
+                    "verificationTitle": "Palavras de verificação (BR)",
+                }
+            ),
+            encoding="utf-8",
+        )
+        (arb_dir / "app_he.arb").write_text(
+            json.dumps({"@@locale": "he", "done": "סיום"}), encoding="utf-8"
+        )
+        (arb_dir / "app_fr.arb").write_text(
+            json.dumps(
+                {
+                    "@@locale": "fr",
+                    "itemsAndSize": "{count, plural, one{{count} élément} many{{count} d'éléments} other{{count} éléments}} · {size}",
+                }
+            ),
+            encoding="utf-8",
+        )
+        status_path = root / "l10n" / "status.json"
+        status_path.write_text(
+            json.dumps(
+                {
+                    "critical": ["verificationTitle", "verificationHint", "errorWrongCode"],
+                    "languages": {
+                        "tr": {"reviewed": True, "draft": []},
+                        "ar": {"reviewed": False, "draft": []},
+                        "pt": {"reviewed": True, "draft": []},
+                        "pt-BR": {"reviewed": False, "draft": []},
+                        "he": {"reviewed": False, "draft": []},
+                        "fr": {"reviewed": False, "draft": []},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        return arb_dir, status_path
+
+    def test_critical_gate_plurals_aliases_and_check_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir, status_path = self._write_fixture(root)
+            res_dir = root / "res"
+
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(res_dir),
+                    ]
+                ),
+                0,
+            )
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(res_dir),
+                        "--check",
+                    ]
+                ),
+                0,
+            )
+
+            # Parse every generated XML file to guarantee well-formed output.
+            xml_files = sorted(res_dir.rglob("*.xml"))
+            self.assertGreaterEqual(len(xml_files), 8)
+            for xml_file in xml_files:
+                ET.parse(xml_file)
+
+            # Reviewed Turkish keeps translated critical string and wraps flat plural in <plurals>.
+            tr_root = ET.parse(res_dir / "values-tr" / "l10n.xml").getroot()
+            tr_strings = {el.attrib["name"]: el.text for el in tr_root.findall("string")}
+            self.assertEqual(tr_strings["verification_title"], "Doğrulama kelimeleri")
+            self.assertEqual(tr_strings["progress_percent"], "%%%1$d")
+            tr_plurals = {
+                el.attrib["name"]: {
+                    item.attrib["quantity"]: item.text for item in el.findall("item")
+                }
+                for el in tr_root.findall("plurals")
+            }
+            self.assertEqual(
+                tr_plurals["receive_offer_summary"], {"other": "%1$d dosya · %2$s"}
+            )
+            self.assertEqual(
+                tr_plurals["send_done_body"],
+                {
+                    "one": "Dosya sağlam ulaştı.",
+                    "other": "%1$d dosya sağlam ulaştı.",
+                },
+            )
+
+            # Unreviewed Arabic and unreviewed pt-BR (even when parent pt is reviewed!)
+            # fall back to English for critical strings.
+            ar_xml = (res_dir / "values-ar" / "l10n.xml").read_text(encoding="utf-8")
+            self.assertIn("status.json critical gate", ar_xml)
+            ar_root = ET.fromstring(ar_xml)
+            ar_strings = {el.attrib["name"]: el.text for el in ar_root.findall("string")}
+            self.assertEqual(ar_strings["verification_title"], "Verification words")
+            ar_items = [
+                (item.attrib["quantity"], item.text)
+                for item in ar_root.find("plurals[@name='receive_offer_summary']").findall("item")
+            ]
+            self.assertEqual(
+                [q for q, _ in ar_items],
+                ["zero", "one", "two", "few", "many", "other"],
+            )
+            self.assertEqual(ar_items[0][1], "لا ملفات · %2$s")
+
+            pt_br_root = ET.parse(res_dir / "values-pt-rBR" / "l10n.xml").getroot()
+            pt_br_strings = {
+                el.attrib["name"]: el.text for el in pt_br_root.findall("string")
+            }
+            self.assertEqual(pt_br_strings["verification_title"], "Verification words")
+
+            pt_root = ET.parse(res_dir / "values-pt" / "l10n.xml").getroot()
+            pt_strings = {el.attrib["name"]: el.text for el in pt_root.findall("string")}
+            self.assertEqual(
+                pt_strings["verification_title"], "Palavras de verificação"
+            )
+
+            # Hebrew alias values-iw and French apostrophe escaping.
+            self.assertEqual(
+                (res_dir / "values-he" / "l10n.xml").read_text(encoding="utf-8"),
+                (res_dir / "values-iw" / "l10n.xml").read_text(encoding="utf-8"),
+            )
+            fr_xml = (res_dir / "values-fr" / "l10n.xml").read_text(encoding="utf-8")
+            self.assertIn(r"d\'éléments", fr_xml)
+
+            # locales_config.xml lists all ARB tags sorted.
+            cfg_root = ET.parse(res_dir / "xml" / "locales_config.xml").getroot()
+            tags = [
+                el.attrib["{http://schemas.android.com/apk/res/android}name"]
+                for el in cfg_root
+            ]
+            self.assertEqual(tags, ["ar", "en", "fr", "he", "pt", "pt-BR", "tr"])
+
+            # --check fails on stale files and write mode cleans them up.
+            stale = res_dir / "values-xx" / "l10n.xml"
+            stale.parent.mkdir(parents=True)
+            stale.write_text("<resources/>", encoding="utf-8")
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(res_dir),
+                        "--check",
+                    ]
+                ),
+                1,
+            )
+            self.assertTrue(stale.exists())
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(res_dir),
+                    ]
+                ),
+                0,
+            )
+            self.assertFalse(stale.exists())
+
+    def test_missing_status_file_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir = root / "l10n" / "app"
+            arb_dir.mkdir(parents=True)
+            (arb_dir / "app_en.arb").write_text(
+                json.dumps(_base_en_arb()), encoding="utf-8"
+            )
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--res-dir",
+                        str(root / "res"),
+                    ]
+                ),
+                1,
+            )
+
+    def test_draft_key_in_reviewed_language_falls_back_to_english(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir, status_path = self._write_fixture(root)
+            status = json.loads(status_path.read_text(encoding="utf-8"))
+            status["languages"]["tr"]["draft"] = ["verificationTitle"]
+            status_path.write_text(json.dumps(status), encoding="utf-8")
+            res_dir = root / "res"
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(res_dir),
+                    ]
+                ),
+                0,
+            )
+            tr_root = ET.parse(res_dir / "values-tr" / "l10n.xml").getroot()
+            tr_strings = {el.attrib["name"]: el.text for el in tr_root.findall("string")}
+            self.assertEqual(tr_strings["verification_title"], "Verification words")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -494,7 +494,7 @@ fun TvReceiveScreen(
                                 },
                             ) {
                                 Text(
-                                    text = stringResource(R.string.receive_accept),
+                                    text = if (incoming.isText) "Show Text" else "Accept & Save",
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                                 )
                             }
@@ -578,15 +578,16 @@ fun TvReceiveScreen(
                             )
                         }
                         if (safeText.hidden) {
+                            // TV receive screen is display-only (no copy action); avoid misleading copy instructions.
                             Text(
-                                text = stringResource(R.string.receive_text_hidden),
+                                text = "Note: hidden control or direction characters were revealed as <U+XXXX>.",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (safeText.short) {
                             Text(
-                                text = stringResource(R.string.receive_text_shortened),
+                                text = "Note: showing the first 16,384 characters on screen.",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

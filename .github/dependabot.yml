@@ -15,6 +15,12 @@ updates:
     groups:
       rust-dependencies:
         patterns: ["*"]
+    ignore:
+      # jni 0.22+ introduces breaking API changes (GlobalRef generics, EnvUnowned methods, bool returns).
+      # Track the migration in a dedicated PR; keep rustls unignored so security patch bumps remain visible
+      # (fix rustls::crypto::ring::default_provider deprecation upstream in totaldrop-core).
+      - dependency-name: "jni"
+        versions: [">= 0.22.0"]
   - package-ecosystem: gradle
     directory: /ui-android-tv
     schedule:
@@ -33,6 +39,10 @@ updates:
       kotlinx-coroutines:
         patterns:
           - "org.jetbrains.kotlinx:kotlinx-coroutines-*"
+    ignore:
+      # AGP 9.x requires Gradle 9.6+; defer until a coordinated Gradle 9 / AGP 9 / Kotlin migration.
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
   # Actions are pinned to commit SHAs; Dependabot keeps SHA and version comments current.
   - package-ecosystem: github-actions
     directory: /

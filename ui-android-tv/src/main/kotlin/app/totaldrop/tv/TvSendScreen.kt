@@ -3,6 +3,7 @@
 
 package app.totaldrop.tv
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -32,9 +33,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
@@ -91,6 +96,9 @@ fun TvSendScreen(
     var bytesTotal by remember { mutableLongStateOf(0L) }
     var summary by remember { mutableStateOf<TvTransferSummary?>(null) }
     var failure by remember { mutableStateOf<TvTransferError?>(null) }
+    var showCancelConfirm by remember { mutableStateOf(false) }
+
+    val keepGoingFocus = remember { FocusRequester() }
 
     val isBusy = stage == TvSendStage.Preparing ||
         stage == TvSendStage.WaitingForPeer ||
@@ -98,6 +106,17 @@ fun TvSendScreen(
 
     LaunchedEffect(isBusy) {
         onBusyChanged(isBusy)
+        if (!isBusy) {
+            showCancelConfirm = false
+        }
+    }
+
+    BackHandler(enabled = isBusy && !showCancelConfirm) {
+        when (resolveTvSendBackAction(isBusy = isBusy, showingCancelConfirm = showCancelConfirm)) {
+            TvSendBackAction.ShowCancelConfirm -> showCancelConfirm = true
+            TvSendBackAction.DismissCancelConfirm -> showCancelConfirm = false
+            TvSendBackAction.PassThrough -> Unit
+        }
     }
 
     val availableFiles = remember(browseRoot.absolutePath, stage) {
@@ -508,4 +527,92 @@ fun TvSendScreen(
             }
         }
     }
+
+    if (showCancelConfirm && isBusy) {
+        Dialog(
+            onDismissRequest = {
+                if (resolveTvSendBackAction(
+                        isBusy = isBusy,
+                        showingCancelConfirm = showCancelConfirm,
+                    ) == TvSendBackAction.DismissCancelConfirm
+                ) {
+                    showCancelConfirm = false
+                }
+            },
+            properties = DialogProperties(
+                dismissOnBackPress = true,
+                dismissOnClickOutside = false,
+            ),
+        ) {
+            LaunchedEffect(Unit) {
+                keepGoingFocus.requestFocus()
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = SurfaceDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier.padding(32.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                ) {
+                    Text(
+                        text = "Stop this transfer?",
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Text(
+                        text = "The other side will be told the transfer stopped.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Button(
+                            onClick = { showCancelConfirm = false },
+                            modifier = Modifier.focusRequester(keepGoingFocus),
+                        ) {
+                            Text(
+                                text = "Keep going",
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                showCancelConfirm = false
+                                resetToPicking()
+                            },
+                        ) {
+                            Text(
+                                text = "Stop transfer",
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal enum class TvSendBackAction {
+    PassThrough,
+    ShowCancelConfirm,
+    DismissCancelConfirm,
+}
+
+/**
+ * Decides what the Android TV Back button does on the Send screen:
+ * - Idle stages pass Back through to the system.
+ * - Active send stages ask for confirmation instead of stopping immediately.
+ * - A second Back press while confirming dismisses the dialog and keeps sending.
+ */
+internal fun resolveTvSendBackAction(
+    isBusy: Boolean,
+    showingCancelConfirm: Boolean,
+): TvSendBackAction = when {
+    !isBusy -> TvSendBackAction.PassThrough
+    showingCancelConfirm -> TvSendBackAction.DismissCancelConfirm
+    else -> TvSendBackAction.ShowCancelConfirm
 }

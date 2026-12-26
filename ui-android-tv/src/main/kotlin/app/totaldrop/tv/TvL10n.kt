@@ -17,21 +17,45 @@ internal fun tvPluralQuantity(count: Long): Int =
     count.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
 
 /**
+ * Selected Android string/plural resource call for `send_done_body`.
+ */
+internal sealed interface SendDoneBodyResource {
+    data class Singular(val resId: Int, val count: Long) : SendDoneBodyResource
+    data class Plural(val resId: Int, val quantity: Int, val count: Long) : SendDoneBodyResource
+}
+
+internal fun resolveSendDoneBodyResource(count: Long): SendDoneBodyResource {
+    val safeCount = count.coerceAtLeast(0L)
+    return if (tvUseSendDoneSingular(safeCount)) {
+        SendDoneBodyResource.Singular(R.string.send_done_body_eq_1, safeCount)
+    } else {
+        SendDoneBodyResource.Plural(
+            resId = R.plurals.send_done_body,
+            quantity = tvPluralQuantity(safeCount),
+            count = safeCount,
+        )
+    }
+}
+
+/**
  * Resolves `send_done_body` safely across all 37 ARB locales.
  *
  * Fourteen locales (including `en`, `de`, `es`, `it`, and `tr`) intentionally
  * omit `<item quantity="one">` from `R.plurals.send_done_body` because the ICU
  * source uses an exact `=1` selector emitted as sibling `R.string.send_done_body_eq_1`.
+ * `safeCount` is always passed as a format argument because `fr`, `pt`, `pt-BR`,
+ * `ru`, and `uk` include `%1$,d` in `send_done_body_eq_1` (ignored where unused).
  */
 @Composable
-internal fun tvSendDoneBodyText(count: Long): String {
-    val safeCount = count.coerceAtLeast(0L)
-    return if (tvUseSendDoneSingular(safeCount)) {
-        stringResource(R.string.send_done_body_eq_1)
-    } else {
-        pluralStringResource(R.plurals.send_done_body, tvPluralQuantity(safeCount), safeCount)
+internal fun tvSendDoneBodyText(count: Long): String =
+    when (val resolved = resolveSendDoneBodyResource(count)) {
+        is SendDoneBodyResource.Singular -> stringResource(resolved.resId, resolved.count)
+        is SendDoneBodyResource.Plural -> pluralStringResource(
+            resolved.resId,
+            resolved.quantity,
+            resolved.count,
+        )
     }
-}
 
 /**
  * Maps every [TvErrorKind] exhaustively to its localized `R.string.error_*` resource.

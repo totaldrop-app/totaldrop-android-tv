@@ -276,27 +276,34 @@ fun TotalDropTvApp(
         stringResource(R.string.home_receive_title),
         stringResource(R.string.home_send_title),
     )
-    val canLeaveActiveScreen = tvSessionAllowsNavigation(
-        receiveCanAcceptLink = receiveCanAcceptLink,
-        sendBusy = sendBusy,
-    )
 
     // Route incoming App Links (#445, T19) strictly via Rust codeFromLink.
     LaunchedEffect(pendingLink?.id) {
         val link = pendingLink ?: return@LaunchedEffect
         onConsumePendingLink()
-        if (!tvSessionAllowsNavigation(receiveCanAcceptLink, sendBusy)) {
-            linkBannerMessage = context.getString(R.string.link_busy)
-            return@LaunchedEffect
-        }
-        val parsed = bridge.codeFromLink(link.rawUri)
-        selectedTab = 0
-        if (parsed != null) {
-            prefilledReceiveCode = parsed
-            linkBannerMessage = "Code filled from link. Press Connect on your remote when ready."
-        } else if (!hasEmptyCodePortion(link.rawUri)) {
-            prefilledReceiveCode = ""
-            linkBannerMessage = context.getString(R.string.error_invalid_code)
+        val resolution = evaluateTvIncomingLink(
+            rawUri = link.rawUri,
+            receiveCanAcceptLink = receiveCanAcceptLink,
+            sendBusy = sendBusy,
+            codeFromLink = bridge::codeFromLink,
+        )
+        when (resolution.decision) {
+            TvIncomingLinkDecision.IgnoredBusy -> {
+                linkBannerMessage = context.getString(R.string.link_busy)
+            }
+            TvIncomingLinkDecision.PrefillValidCode -> {
+                selectedTab = 0
+                prefilledReceiveCode = resolution.parsedCode
+                linkBannerMessage = "Code filled from link. Press Connect on your remote when ready."
+            }
+            TvIncomingLinkDecision.ClearInvalidCode -> {
+                selectedTab = 0
+                prefilledReceiveCode = ""
+                linkBannerMessage = context.getString(R.string.error_invalid_code)
+            }
+            TvIncomingLinkDecision.IgnoredEmpty -> {
+                selectedTab = 0
+            }
         }
     }
 
@@ -338,17 +345,20 @@ fun TotalDropTvApp(
                                 onFocus = {
                                     // Never dispose an active transfer, pending offer, or
                                     // received text just because D-pad focus crosses the tab.
-                                    if (canLeaveActiveScreen) {
+                                    if (evaluateTvTabSwitch(selectedTab, index, receiveCanAcceptLink, sendBusy) ==
+                                        TvTabSwitchOutcome.Switched
+                                    ) {
                                         selectedTab = index
                                     }
                                 },
                                 onClick = {
-                                    if (selectedTab == index) return@Tab
-                                    if (canLeaveActiveScreen) {
-                                        selectedTab = index
-                                    } else {
-                                        linkBannerMessage =
-                                            "Finish or stop the active transfer before switching tabs."
+                                    when (evaluateTvTabSwitch(selectedTab, index, receiveCanAcceptLink, sendBusy)) {
+                                        TvTabSwitchOutcome.SameTab -> Unit
+                                        TvTabSwitchOutcome.Switched -> selectedTab = index
+                                        TvTabSwitchOutcome.Blocked -> {
+                                            linkBannerMessage =
+                                                "Finish or stop the active transfer before switching tabs."
+                                        }
                                     }
                                 },
                                 modifier = if (index == 0) {
@@ -445,3 +455,49 @@ private fun hasEmptyCodePortion(link: String): Boolean =
         link == "totaldrop://r/" ||
         link == "https://totaldrop.app/r" ||
         link == "https://totaldrop.app/r#"
+
+internal enum class TvTabSwitchOutcome {
+    SameTab,
+    Switched,
+    Blocked,
+}
+
+internal fun evaluateTvTabSwitch(
+    currentTab: Int,
+    targetTab: Int,
+    receiveCanAcceptLink: Boolean,
+    sendBusy: Boolean,
+): TvTabSwitchOutcome = when {
+    currentTab == targetTab -> TvTabSwitchOutcome.SameTab
+    tvSessionAllowsNavigation(receiveCanAcceptLink, sendBusy) -> TvTabSwitchOutcome.Switched
+    else -> TvTabSwitchOutcome.Blocked
+}
+
+internal enum class TvIncomingLinkDecision {
+    IgnoredBusy,
+    PrefillValidCode,
+    ClearInvalidCode,
+    IgnoredEmpty,
+}
+
+internal data class TvIncomingLinkResolution(
+    val decision: TvIncomingLinkDecision,
+    val parsedCode: String? = null,
+)
+
+internal fun evaluateTvIncomingLink(
+    rawUri: String,
+    receiveCanAcceptLink: Boolean,
+    sendBusy: Boolean,
+    codeFromLink: (String) -> String?,
+): TvIncomingLinkResolution {
+    if (!tvSessionAllowsNavigation(receiveCanAcceptLink, sendBusy)) {
+        return TvIncomingLinkResolution(TvIncomingLinkDecision.IgnoredBusy)
+    }
+    val parsed = codeFromLink(rawUri)
+    return when {
+        parsed != null -> TvIncomingLinkResolution(TvIncomingLinkDecision.PrefillValidCode, parsed)
+        hasEmptyCodePortion(rawUri) -> TvIncomingLinkResolution(TvIncomingLinkDecision.IgnoredEmpty)
+        else -> TvIncomingLinkResolution(TvIncomingLinkDecision.ClearInvalidCode)
+    }
+}

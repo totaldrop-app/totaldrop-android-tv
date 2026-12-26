@@ -81,6 +81,7 @@ fun TvSendScreen(
 
     var stage by remember { mutableStateOf(TvSendStage.Picking) }
     var sendTextMode by remember { mutableStateOf(false) }
+    var activeSendIsText by remember { mutableStateOf(false) }
     var textPayload by remember { mutableStateOf("") }
     var strongCode by remember { mutableStateOf(false) }
     val selectedPaths = remember { mutableStateListOf<String>() }
@@ -133,6 +134,7 @@ fun TvSendScreen(
     fun resetToPicking() {
         stopActiveTransfer()
         session = null
+        activeSendIsText = false
         verificationWords = emptyList()
         bytesDone = 0L
         bytesTotal = 0L
@@ -143,13 +145,15 @@ fun TvSendScreen(
 
     fun beginSend() {
         stopActiveTransfer()
+        val isTextSend = sendTextMode
+        activeSendIsText = isTextSend
         val stopper = bridge.newStopper()
         activeStopper = stopper
         stage = TvSendStage.Preparing
         val job = scope.launch {
             var registeredSession: TvSendSession? = null
             try {
-                val preparedResult = if (sendTextMode) {
+                val preparedResult = if (isTextSend) {
                     bridge.prepareSendText(
                         server = serverUrl,
                         text = textPayload,
@@ -248,10 +252,16 @@ fun TvSendScreen(
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { sendTextMode = !sendTextMode }) {
+                        OutlinedButton(
+                            onClick = { sendTextMode = !sendTextMode },
+                            enabled = stage == TvSendStage.Picking,
+                        ) {
                             Text(text = if (sendTextMode) "Mode: Text Note" else "Mode: TV Files")
                         }
-                        OutlinedButton(onClick = { strongCode = !strongCode }) {
+                        OutlinedButton(
+                            onClick = { strongCode = !strongCode },
+                            enabled = stage == TvSendStage.Picking,
+                        ) {
                             Text(text = if (strongCode) "Code: 3 Words" else "Code: 2 Words")
                         }
                     }
@@ -473,7 +483,7 @@ fun TvSendScreen(
 
         TvSendStage.Done -> {
             val sentCount = summary?.filesOk ?: 1L
-            val sentText = if (sendTextMode) {
+            val sentText = if (activeSendIsText) {
                 stringResource(R.string.send_text_done)
             } else {
                 "${tvSendDoneBodyText(sentCount)} (${formatSiBytes(summary?.bytes ?: bytesTotal)})"

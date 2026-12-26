@@ -19,12 +19,33 @@ class TvL10nResourcesTest {
     }
 
     @Test
-    fun `send done body routes count 1 to send_done_body_eq_1`() {
-        assertFalse(tvUseSendDoneSingular(0L))
+    fun `resolveSendDoneBodyResource selects singular string for 1 and plural otherwise`() {
+        assertEquals(
+            SendDoneBodyResource.Plural(R.plurals.send_done_body, 0, 0L),
+            resolveSendDoneBodyResource(0L),
+        )
+        assertEquals(
+            SendDoneBodyResource.Singular(R.string.send_done_body_eq_1, 1L),
+            resolveSendDoneBodyResource(1L),
+        )
+        assertEquals(
+            SendDoneBodyResource.Plural(R.plurals.send_done_body, 2, 2L),
+            resolveSendDoneBodyResource(2L),
+        )
+        assertEquals(
+            SendDoneBodyResource.Plural(R.plurals.send_done_body, 21, 21L),
+            resolveSendDoneBodyResource(21L),
+        )
+        assertEquals(
+            SendDoneBodyResource.Plural(R.plurals.send_done_body, 1000, 1000L),
+            resolveSendDoneBodyResource(1000L),
+        )
+        assertEquals(
+            SendDoneBodyResource.Plural(R.plurals.send_done_body, 0, 0L),
+            resolveSendDoneBodyResource(-3L),
+        )
         assertTrue(tvUseSendDoneSingular(1L))
-        assertFalse(tvUseSendDoneSingular(2L))
         assertFalse(tvUseSendDoneSingular(21L))
-        assertFalse(tvUseSendDoneSingular(1000L))
     }
 
     @Test
@@ -66,5 +87,35 @@ class TvL10nResourcesTest {
             }
             assertTrue("Missing send_done_body_eq_1 in $dir/l10n.xml", foundEq1)
         }
+    }
+
+    @Test
+    fun `send_done_body_eq_1 strings with format tokens use %1$,d compatible with singular count arg`() {
+        val resDir = resolveResDir()
+        val factory = DocumentBuilderFactory.newInstance()
+        val valueDirs = resDir.listFiles { f -> f.isDirectory && f.name.startsWith("values") }
+            .orEmpty()
+            .sortedBy { it.name }
+        var placeholderLocales = 0
+        for (dir in valueDirs) {
+            val xml = File(dir, "l10n.xml")
+            if (!xml.isFile) continue
+            val doc = factory.newDocumentBuilder().parse(xml)
+            val strings = doc.getElementsByTagName("string")
+            for (i in 0 until strings.length) {
+                val node = strings.item(i)
+                if (node.attributes?.getNamedItem("name")?.nodeValue == "send_done_body_eq_1") {
+                    val value = node.textContent.orEmpty()
+                    if (value.contains('%')) {
+                        assertTrue(
+                            "Expected %1$,d in ${dir.name}/l10n.xml send_done_body_eq_1, got: $value",
+                            value.contains("%1$,d"),
+                        )
+                        placeholderLocales += 1
+                    }
+                }
+            }
+        }
+        assertTrue("Expected locales with %1$,d in send_done_body_eq_1", placeholderLocales >= 5)
     }
 }

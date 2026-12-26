@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -268,8 +270,12 @@ fun TotalDropTvApp(
     var prefilledReceiveCode by remember { mutableStateOf<String?>(null) }
     var linkBannerMessage by remember { mutableStateOf<String?>(null) }
 
+    val context = LocalContext.current
     val receiveTabFocus = remember { FocusRequester() }
-    val tabs = listOf("Receive", "Send")
+    val tabs = listOf(
+        stringResource(R.string.home_receive_title),
+        stringResource(R.string.home_send_title),
+    )
     val canLeaveActiveScreen = tvSessionAllowsNavigation(
         receiveCanAcceptLink = receiveCanAcceptLink,
         sendBusy = sendBusy,
@@ -280,8 +286,7 @@ fun TotalDropTvApp(
         val link = pendingLink ?: return@LaunchedEffect
         onConsumePendingLink()
         if (!tvSessionAllowsNavigation(receiveCanAcceptLink, sendBusy)) {
-            linkBannerMessage =
-                "Link ignored while a transfer, pending offer, or received text is active."
+            linkBannerMessage = context.getString(R.string.link_busy)
             return@LaunchedEffect
         }
         val parsed = bridge.codeFromLink(link.rawUri)
@@ -291,7 +296,7 @@ fun TotalDropTvApp(
             linkBannerMessage = "Code filled from link. Press Connect on your remote when ready."
         } else if (!hasEmptyCodePortion(link.rawUri)) {
             prefilledReceiveCode = ""
-            linkBannerMessage = "That link did not contain a valid TotalDrop code."
+            linkBannerMessage = context.getString(R.string.error_invalid_code)
         }
     }
 
@@ -321,7 +326,7 @@ fun TotalDropTvApp(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "TotalDrop TV",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -342,8 +347,7 @@ fun TotalDropTvApp(
                                     if (canLeaveActiveScreen) {
                                         selectedTab = index
                                     } else {
-                                        linkBannerMessage =
-                                            "Finish or stop the active transfer before switching tabs."
+                                        linkBannerMessage = context.getString(R.string.link_busy)
                                     }
                                 },
                                 modifier = if (index == 0) {

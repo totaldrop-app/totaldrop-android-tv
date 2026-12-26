@@ -176,7 +176,7 @@ class ParsedPlural:
 class PlaceholderSpec:
     name: str
     index: int
-    fmt_char: str  # "d" for int, "s" for String
+    fmt_char: str  # "d" or ",d" for int, "s" for String
 
 
 @dataclass(frozen=True)
@@ -394,7 +394,7 @@ def extract_placeholders(en_data: dict[str, Any], key: str) -> list[PlaceholderS
             )
         p_type = info.get("type", "String")
         if p_type == "int":
-            fmt_char = "d"
+            fmt_char = ",d" if info.get("format") == "decimalPattern" else "d"
         elif p_type == "String":
             fmt_char = "s"
         else:
@@ -420,12 +420,16 @@ def _escape_android_xml_chunk(chunk: str, escape_percent: bool) -> str:
 
 
 def format_android_text(
-    text: str, placeholders: list[PlaceholderSpec], context: str
+    text: str,
+    placeholders: list[PlaceholderSpec],
+    context: str,
+    required_placeholders: frozenset[str] = frozenset(),
 ) -> str:
     """Escape XML + Android string rules and substitute ``{name}`` placeholders."""
     by_name = {spec.name: spec for spec in placeholders}
     escape_percent = bool(placeholders)
     parts: list[str] = []
+    seen: set[str] = set()
     pos = 0
     for match in _PLACEHOLDER_TOKEN_RE.finditer(text):
         literal = text[pos : match.start()]
@@ -436,14 +440,22 @@ def format_android_text(
         spec = by_name.get(name)
         if spec is None:
             raise ValueError(f"{context}: unknown placeholder '{{{name}}}' in {text!r}")
+        seen.add(name)
         parts.append(f"%{spec.index}${spec.fmt_char}")
         pos = match.end()
     tail = text[pos:]
     if "{" in tail or "}" in tail:
         raise ValueError(f"{context}: unbalanced brace in {text!r}")
     parts.append(_escape_android_xml_chunk(tail, escape_percent))
+    missing = sorted(required_placeholders - seen)
+    if missing:
+        missing_list = ", ".join(f"{{{name}}}" for name in missing)
+        raise ValueError(f"{context}: missing placeholder(s) {missing_list} in {text!r}")
     out = "".join(parts)
-    if out.startswith(("@", "?")):
+    if out and (out[0].isspace() or out[-1].isspace() or "  " in out or "\t" in out):
+        # Wrap in Android string quotes so aapt2 preserves collapsible spaces.
+        out = f'"{out}"'
+    elif out.startswith(("@", "?")):
         out = "\\" + out
     return out
 
@@ -564,13 +576,19 @@ def build_outputs(
             effective_val = en_data[arb_key] if is_gated else raw_val
             assert isinstance(effective_val, str)
             specs = key_placeholders[res_name]
+            all_ph = frozenset(spec.name for spec in specs)
+            non_count_ph = frozenset(
+                spec.name for spec in specs if spec.fmt_char == "s"
+            )
             context = f"{tag}:{arb_key}"
             if key_is_plural[res_name]:
                 parsed = parse_icu_plural(effective_val)
                 if parsed is None:
                     # Non-plural languages (e.g. ja, ko, tr, zh) use a single
                     # `other` item inside <plurals> for Compose parity.
-                    rendered = format_android_text(effective_val, specs, context)
+                    rendered = format_android_text(
+                        effective_val, specs, context, all_ph
+                    )
                     entries.append((res_name, [("other", rendered)], is_gated))
                     exact_nums = sorted(key_exact_selectors[res_name], key=int)
                     for exact_num in exact_nums:
@@ -584,8 +602,9 @@ def build_outputs(
                         if qty not in parsed.quantities:
                             continue
                         combined = f"{parsed.prefix}{parsed.quantities[qty]}{parsed.suffix}"
+                        req_ph = all_ph if qty == "other" else non_count_ph
                         rendered = format_android_text(
-                            combined, specs, f"{context}[{qty}]"
+                            combined, specs, f"{context}[{qty}]", req_ph
                         )
                         items.append((qty, rendered))
                     entries.append((res_name, items, is_gated))
@@ -608,7 +627,7 @@ def build_outputs(
                             )
                         combined = f"{parsed.prefix}{branch_text}{parsed.suffix}"
                         rendered = format_android_text(
-                            combined, specs, f"{context}[={exact_num}]"
+                            combined, specs, f"{context}[={exact_num}]", non_count_ph
                         )
                         entries.append((eq_name, rendered, is_gated))
             else:
@@ -616,7 +635,7 @@ def build_outputs(
                     raise ValueError(
                         f"{context}: unexpected plural syntax for non-plural key"
                     )
-                rendered = format_android_text(effective_val, specs, context)
+                rendered = format_android_text(effective_val, specs, context, all_ph)
                 entries.append((res_name, rendered, is_gated))
 
         if not entries:

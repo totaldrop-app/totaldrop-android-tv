@@ -52,6 +52,10 @@
         <item quantity="other">Alla %1$,d filer kom fram oskadda.</item>
     </plurals>
     <string name="send_done_body_eq_1">Filen kom fram oskadd.</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">%1$,d filer kom inte fram oskadda och kastades.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">En fil kom inte fram oskadd och kastades.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d objekt · %2$s</item>
         <item quantity="other">%1$,d objekt · %2$s</item>

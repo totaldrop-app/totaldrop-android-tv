@@ -51,6 +51,10 @@
         <item quantity="other">ไฟล์ทั้ง %1$,d ไฟล์มาถึงครบถ้วน</item>
     </plurals>
     <string name="send_done_body_eq_1">ไฟล์มาถึงครบถ้วน</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">มี %1$,d ไฟล์ที่มาถึงไม่ครบถ้วนและถูกทิ้งไป</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">มีหนึ่งไฟล์ที่มาถึงไม่ครบถ้วนและถูกทิ้งไป</string>
     <plurals name="items_and_size">
         <item quantity="other">%1$,d รายการ · %2$s</item>
     </plurals>

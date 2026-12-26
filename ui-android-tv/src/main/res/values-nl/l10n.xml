@@ -52,6 +52,10 @@
         <item quantity="other">Alle %1$,d bestanden zijn ongeschonden aangekomen.</item>
     </plurals>
     <string name="send_done_body_eq_1">Het bestand is ongeschonden aangekomen.</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">%1$,d bestanden zijn niet ongeschonden aangekomen en zijn verwijderd.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">Eén bestand is niet ongeschonden aangekomen en is verwijderd.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d item · %2$s</item>
         <item quantity="other">%1$,d items · %2$s</item>

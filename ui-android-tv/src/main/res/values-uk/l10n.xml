@@ -57,6 +57,13 @@
         <item quantity="other">Усі %1$,d файлу доставлено без пошкоджень.</item>
     </plurals>
     <string name="send_done_body_eq_1">%1$,d файл доставлено без пошкоджень.</string>
+    <plurals name="send_some_failed">
+        <item quantity="one">%1$,d файл не дійшов цілим, його видалено.</item>
+        <item quantity="few">%1$,d файли не дійшли цілими, їх видалено.</item>
+        <item quantity="many">%1$,d файлів не дійшли цілими, їх видалено.</item>
+        <item quantity="other">%1$,d файлу не дійшли цілими, їх видалено.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">%1$,d файл не дійшов цілим, його видалено.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d елемент · %2$s</item>
         <item quantity="few">%1$,d елементи · %2$s</item>

@@ -7,6 +7,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
+internal const val BIDI_FSI: String = "\u2068"
+internal const val BIDI_PDI: String = "\u2069"
+
+/**
+ * Isolates a left-to-right transfer code or identifier inside an RTL sentence
+ * using Unicode First Strong Isolate (U+2068) ... Pop Directional Isolate (U+2069).
+ */
+internal fun isolateLtrCode(text: String): String = "$BIDI_FSI$text$BIDI_PDI"
+
 /**
  * Shared localization helpers bridging generated per-locale `l10n.xml` resources
  * (from `l10n/app/app_*.arb` via `tools/gen_tv_l10n.py`) into Compose for TV.
@@ -17,25 +26,43 @@ internal fun tvPluralQuantity(count: Long): Int =
     count.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
 
 /**
- * Selected Android string/plural resource call for `send_done_body`.
+ * Selected Android string/plural resource call for exact `=1` + `<plurals>` pairs.
  */
 internal sealed interface SendDoneBodyResource {
     data class Singular(val resId: Int, val count: Long) : SendDoneBodyResource
     data class Plural(val resId: Int, val quantity: Int, val count: Long) : SendDoneBodyResource
 }
 
-internal fun resolveSendDoneBodyResource(count: Long): SendDoneBodyResource {
+internal fun resolveCountedEq1Resource(
+    count: Long,
+    singularResId: Int,
+    pluralResId: Int,
+): SendDoneBodyResource {
     val safeCount = count.coerceAtLeast(0L)
     return if (tvUseSendDoneSingular(safeCount)) {
-        SendDoneBodyResource.Singular(R.string.send_done_body_eq_1, safeCount)
+        SendDoneBodyResource.Singular(singularResId, safeCount)
     } else {
         SendDoneBodyResource.Plural(
-            resId = R.plurals.send_done_body,
+            resId = pluralResId,
             quantity = tvPluralQuantity(safeCount),
             count = safeCount,
         )
     }
 }
+
+internal fun resolveSendDoneBodyResource(count: Long): SendDoneBodyResource =
+    resolveCountedEq1Resource(
+        count = count,
+        singularResId = R.string.send_done_body_eq_1,
+        pluralResId = R.plurals.send_done_body,
+    )
+
+internal fun resolveSendSomeFailedResource(count: Long): SendDoneBodyResource =
+    resolveCountedEq1Resource(
+        count = count,
+        singularResId = R.string.send_some_failed_eq_1,
+        pluralResId = R.plurals.send_some_failed,
+    )
 
 /**
  * Resolves `send_done_body` safely across all 37 ARB locales.
@@ -49,6 +76,20 @@ internal fun resolveSendDoneBodyResource(count: Long): SendDoneBodyResource {
 @Composable
 internal fun tvSendDoneBodyText(count: Long): String =
     when (val resolved = resolveSendDoneBodyResource(count)) {
+        is SendDoneBodyResource.Singular -> stringResource(resolved.resId, resolved.count)
+        is SendDoneBodyResource.Plural -> pluralStringResource(
+            resolved.resId,
+            resolved.quantity,
+            resolved.count,
+        )
+    }
+
+/**
+ * Resolves `send_some_failed` safely across all 37 ARB locales when `filesFailed > 0`.
+ */
+@Composable
+internal fun tvSendSomeFailedText(count: Long): String =
+    when (val resolved = resolveSendSomeFailedResource(count)) {
         is SendDoneBodyResource.Singular -> stringResource(resolved.resId, resolved.count)
         is SendDoneBodyResource.Plural -> pluralStringResource(
             resolved.resId,

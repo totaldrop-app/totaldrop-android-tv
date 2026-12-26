@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +41,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -48,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -275,32 +278,34 @@ fun TvReceiveScreen(
                             .padding(horizontal = 24.dp, vertical = 18.dp)
                             .onFocusChanged { textFocused = it.isFocused },
                     ) {
-                        if (rawCodeInput.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.receive_code_hint),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            if (rawCodeInput.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.receive_code_hint),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            BasicTextField(
+                                value = rawCodeInput,
+                                onValueChange = {
+                                    rawCodeInput = it
+                                    invalidCodeWarning = false
+                                },
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.titleLarge.copy(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                ),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                keyboardOptions = KeyboardOptions(
+                                    capitalization = KeyboardCapitalization.None,
+                                    autoCorrectEnabled = false,
+                                    imeAction = ImeAction.Go,
+                                ),
+                                keyboardActions = KeyboardActions(onGo = { startConnect() }),
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                        BasicTextField(
-                            value = rawCodeInput,
-                            onValueChange = {
-                                rawCodeInput = it
-                                invalidCodeWarning = false
-                            },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.titleLarge.copy(
-                                color = MaterialTheme.colorScheme.onSurface,
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.None,
-                                autoCorrectEnabled = false,
-                                imeAction = ImeAction.Go,
-                            ),
-                            keyboardActions = KeyboardActions(onGo = { startConnect() }),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                     }
 
                     // D-Pad quick digit & separator bar so users with basic 5-way remotes can start fast
@@ -380,7 +385,7 @@ fun TvReceiveScreen(
 
                 TvReceiveStage.Connecting -> {
                     Text(
-                        text = "${stringResource(R.string.receive_connecting)} (${bridge.revealControls(rawCodeInput)})",
+                        text = "${stringResource(R.string.receive_connecting)} (${isolateLtrCode(bridge.revealControls(rawCodeInput))})",
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Text(
@@ -556,13 +561,22 @@ fun TvReceiveScreen(
 
                 TvReceiveStage.Done -> {
                     val result = summary
-                    Text(
-                        text = stringResource(
-                            if (result?.text != null) R.string.receive_text_done else R.string.receive_done,
-                        ),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    val failedCount = if (result?.text == null) result?.filesFailed ?: 0L else 0L
+                    if (failedCount > 0L) {
+                        Text(
+                            text = tvSendSomeFailedText(failedCount),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(
+                                if (result?.text != null) R.string.receive_text_done else R.string.receive_done,
+                            ),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     if (result?.text != null) {
                         val safeText = remember(result.text) { bridge.shownText(result.text) }
                         Box(
@@ -592,7 +606,7 @@ fun TvReceiveScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                    } else if (result != null) {
+                    } else if (result != null && (failedCount == 0L || result.filesOk > 0L)) {
                         val doneSummary = pluralStringResource(
                             R.plurals.receive_offer_summary,
                             tvPluralQuantity(result.filesOk),
@@ -686,40 +700,42 @@ internal fun OversizedCodeSlots(rawInput: String) {
         tokens.getOrNull(2) ?: "word-two",
     ) + if (tokens.size >= 4) listOf(tokens[3]) else emptyList()
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        slotLabels.forEachIndexed { index, part ->
-            val filled = index < tokens.size
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        if (filled) {
-                            MaterialTheme.colorScheme.primaryContainer
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            slotLabels.forEachIndexed { index, part ->
+                val filled = index < tokens.size
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (filled) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                        )
+                        .padding(horizontal = 22.dp, vertical = 14.dp),
+                ) {
+                    Text(
+                        text = part,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = if (filled) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
-                            MaterialTheme.colorScheme.surfaceVariant
+                            MaterialTheme.colorScheme.onSurfaceVariant
                         },
                     )
-                    .padding(horizontal = 22.dp, vertical = 14.dp),
-            ) {
-                Text(
-                    text = part,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = if (filled) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
-            if (index < slotLabels.lastIndex) {
-                Text(
-                    text = "–",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                }
+                if (index < slotLabels.lastIndex) {
+                    Text(
+                        text = "–",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -742,11 +758,13 @@ internal fun VerificationWordsBanner(words: List<String>) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
-        Text(
-            text = words.joinToString("   •   "),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+                text = words.joinToString("   •   "),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
         Text(
             text = stringResource(R.string.verification_hint),
             style = MaterialTheme.typography.bodyLarge,

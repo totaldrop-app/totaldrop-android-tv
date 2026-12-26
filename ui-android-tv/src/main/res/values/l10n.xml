@@ -50,6 +50,10 @@
         <item quantity="other">All %1$,d files arrived intact.</item>
     </plurals>
     <string name="send_done_body_eq_1">The file arrived intact.</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">%1$,d files did not arrive intact and were discarded.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">One file did not arrive intact and was discarded.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d item · %2$s</item>
         <item quantity="other">%1$,d items · %2$s</item>

@@ -51,6 +51,10 @@
         <item quantity="other">Cả %1$,d tệp đều đã đến nguyên vẹn.</item>
     </plurals>
     <string name="send_done_body_eq_1">Tệp đã đến nguyên vẹn.</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">%1$,d tệp không đến nguyên vẹn và đã bị loại bỏ.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">Một tệp không đến nguyên vẹn và đã bị loại bỏ.</string>
     <plurals name="items_and_size">
         <item quantity="other">%1$,d mục · %2$s</item>
     </plurals>

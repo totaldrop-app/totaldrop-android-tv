@@ -77,6 +77,7 @@ TV_STRING_KEYS: dict[str, str] = {
     "send_sending": "sendSending",
     "send_done": "sendDone",
     "send_done_body": "sendDoneBody",
+    "send_some_failed": "sendSomeFailed",
     "items_and_size": "itemsAndSize",
     "send_qr_hint": "sendQrHint",
     "send_text_hint": "sendTextHint",
@@ -148,6 +149,9 @@ CLDR_EXACT_FALLBACK: dict[str, dict[str, str]] = {
         {"0": "other", "1": "other"},
     ),
 }
+# Locales where CLDR cardinal `one` matches numbers above 1 (e.g. 21, 31, 41),
+# so omitting the count placeholder inside `one` produces wrong text.
+ONE_MATCHES_GT_ONE = frozenset({"ru", "uk"})
 
 
 def exact_fallback_quantity(tag: str, exact_num: str, context: str) -> str:
@@ -602,7 +606,11 @@ def build_outputs(
                         if qty not in parsed.quantities:
                             continue
                         combined = f"{parsed.prefix}{parsed.quantities[qty]}{parsed.suffix}"
-                        req_ph = all_ph if qty == "other" else non_count_ph
+                        req_ph = (
+                            all_ph
+                            if qty == "other" or (qty == "one" and tag in ONE_MATCHES_GT_ONE)
+                            else non_count_ph
+                        )
                         rendered = format_android_text(
                             combined, specs, f"{context}[{qty}]", req_ph
                         )

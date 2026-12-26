@@ -55,6 +55,12 @@
         <item quantity="other">Toate cele %1$,d de fișiere au ajuns intacte.</item>
     </plurals>
     <string name="send_done_body_eq_1">Fișierul a ajuns intact.</string>
+    <plurals name="send_some_failed">
+        <item quantity="one">Un fișier nu a ajuns intact și a fost eliminat.</item>
+        <item quantity="few">%1$,d fișiere nu au ajuns intacte și au fost eliminate.</item>
+        <item quantity="other">%1$,d de fișiere nu au ajuns intacte și au fost eliminate.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">Un fișier nu a ajuns intact și a fost eliminat.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d element · %2$s</item>
         <item quantity="few">%1$,d elemente · %2$s</item>

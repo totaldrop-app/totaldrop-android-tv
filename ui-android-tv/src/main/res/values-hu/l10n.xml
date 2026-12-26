@@ -52,6 +52,11 @@
         <item quantity="other">%1$,d fájl érkezett meg, mind sértetlenül.</item>
     </plurals>
     <string name="send_done_body_eq_1">A fájl sértetlenül megérkezett.</string>
+    <plurals name="send_some_failed">
+        <item quantity="one">Egy fájl nem érkezett meg sértetlenül, ezért törölve lett.</item>
+        <item quantity="other">%1$,d fájl nem érkezett meg sértetlenül, ezért törölve lett.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">Egy fájl nem érkezett meg sértetlenül, ezért törölve lett.</string>
     <plurals name="items_and_size">
         <item quantity="other">%1$,d elem · %2$s</item>
     </plurals>

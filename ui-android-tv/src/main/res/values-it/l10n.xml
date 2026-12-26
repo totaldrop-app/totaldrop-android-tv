@@ -54,6 +54,11 @@
         <item quantity="other">Tutti i %1$,d file sono arrivati integri.</item>
     </plurals>
     <string name="send_done_body_eq_1">Il file è arrivato integro.</string>
+    <plurals name="send_some_failed">
+        <item quantity="many">%1$,d di file non sono arrivati integri e sono stati scartati.</item>
+        <item quantity="other">%1$,d file non sono arrivati integri e sono stati scartati.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">Un file non è arrivato integro ed è stato scartato.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d elemento · %2$s</item>
         <item quantity="many">%1$,d di elementi · %2$s</item>

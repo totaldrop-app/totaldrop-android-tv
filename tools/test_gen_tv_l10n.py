@@ -44,6 +44,12 @@ def _base_en_arb() -> dict[str, object]:
     data["@sendDoneBody"] = {
         "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
     }
+    data["sendSomeFailed"] = (
+        "{count, plural, =1{One file did not arrive intact and was discarded.} other{{count} files did not arrive intact and were discarded.}}"
+    )
+    data["@sendSomeFailed"] = {
+        "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+    }
     data["receiveAndMore"] = "and {count} more"
     data["@receiveAndMore"] = {
         "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
@@ -688,6 +694,33 @@ class GeneratorIntegrationTest(unittest.TestCase):
             gen_tv_l10n.format_android_text("{n} / {p}", specs, "ctx"),
             "%1$,d / %2$d",
         )
+
+    def test_ru_and_uk_reject_one_branch_missing_count(self) -> None:
+        for locale in ("ru", "uk"):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                arb_dir, status_path = self._write_fixture(root)
+                arb_path = arb_dir / f"app_{locale}.arb"
+                arb_data = {
+                    "@@locale": locale,
+                    "sendDoneBody": (
+                        "{count, plural, =1{Один.} one{Один файл.} other{{count} файлов.}}"
+                    ),
+                }
+                arb_path.write_text(json.dumps(arb_data), encoding="utf-8")
+                self.assertEqual(
+                    gen_tv_l10n.main(
+                        [
+                            "--arb-dir",
+                            str(arb_dir),
+                            "--status-file",
+                            str(status_path),
+                            "--res-dir",
+                            str(root / "res"),
+                        ]
+                    ),
+                    1,
+                )
 
 
 if __name__ == "__main__":

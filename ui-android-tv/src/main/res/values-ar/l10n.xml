@@ -60,6 +60,14 @@
         <item quantity="other">وصلت الملفات كلها سليمة، وعددها %1$,d ملف.</item>
     </plurals>
     <string name="send_done_body_eq_1">وصل الملف سليمًا.</string>
+    <plurals name="send_some_failed">
+        <item quantity="one">لم يصل ملف واحد سليمًا، فتم حذفه.</item>
+        <item quantity="two">لم يصل ملفان سليمين، فتم حذفهما.</item>
+        <item quantity="few">لم تصل %1$,d ملفات سليمة، فتم حذفها.</item>
+        <item quantity="many">لم يصل %1$,d ملفًا سليمًا، فتم حذفها.</item>
+        <item quantity="other">لم يصل %1$,d ملف سليمًا، فتم حذفها.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">لم يصل ملف واحد سليمًا، فتم حذفه.</string>
     <plurals name="items_and_size">
         <item quantity="zero">لا عناصر · %2$s</item>
         <item quantity="one">عنصر واحد · %2$s</item>

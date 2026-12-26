@@ -347,7 +347,8 @@ fun TotalDropTvApp(
                                     if (canLeaveActiveScreen) {
                                         selectedTab = index
                                     } else {
-                                        linkBannerMessage = context.getString(R.string.link_busy)
+                                        linkBannerMessage =
+                                            "Finish or stop the active transfer before switching tabs."
                                     }
                                 },
                                 modifier = if (index == 0) {

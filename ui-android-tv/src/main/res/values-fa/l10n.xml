@@ -52,6 +52,11 @@
         <item quantity="other">هر %1$,d فایل سالم رسیدند.</item>
     </plurals>
     <string name="send_done_body_eq_1">فایل سالم رسید.</string>
+    <plurals name="send_some_failed">
+        <item quantity="one">یک فایل سالم نرسید و دور ریخته شد.</item>
+        <item quantity="other">%1$,d فایل سالم نرسیدند و دور ریخته شدند.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">یک فایل سالم نرسید و دور ریخته شد.</string>
     <plurals name="items_and_size">
         <item quantity="other">%1$,d مورد · %2$s</item>
     </plurals>

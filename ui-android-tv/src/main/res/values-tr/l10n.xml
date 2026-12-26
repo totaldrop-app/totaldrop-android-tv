@@ -49,6 +49,10 @@
         <item quantity="other">%1$,d dosyanın hepsi eksiksiz ulaştı.</item>
     </plurals>
     <string name="send_done_body_eq_1">Dosya eksiksiz ulaştı.</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">%1$,d dosya eksiksiz ulaşmadı ve silindi.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">Bir dosya eksiksiz ulaşmadı ve silindi.</string>
     <plurals name="items_and_size">
         <item quantity="other">%1$,d öğe · %2$s</item>
     </plurals>

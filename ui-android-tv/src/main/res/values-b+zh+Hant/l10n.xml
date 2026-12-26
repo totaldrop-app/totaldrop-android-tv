@@ -51,6 +51,10 @@
         <item quantity="other">全部 %1$,d 個檔案均已完整送達。</item>
     </plurals>
     <string name="send_done_body_eq_1">檔案已完整送達。</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">有 %1$,d 個檔案未能完整送達，已被捨棄。</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">有 1 個檔案未能完整送達，已被捨棄。</string>
     <plurals name="items_and_size">
         <item quantity="other">%1$,d 個項目 · %2$s</item>
     </plurals>

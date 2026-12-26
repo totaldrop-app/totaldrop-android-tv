@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,8 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -197,8 +200,14 @@ fun TvSendScreen(
                                     stage = TvSendStage.Transferring
                                 }
                                 TvEventKind.Finished -> {
-                                    summary = ev.summary
-                                    stage = TvSendStage.Done
+                                    val result = ev.summary
+                                    if (isTextSend && (result?.filesFailed ?: 0L) > 0L) {
+                                        failure = TvTransferError(TvErrorKind.TextDamaged, "")
+                                        stage = TvSendStage.Failed
+                                    } else {
+                                        summary = result
+                                        stage = TvSendStage.Done
+                                    }
                                 }
                                 TvEventKind.Failed -> {
                                     failure = ev.error
@@ -347,13 +356,17 @@ fun TvSendScreen(
                         enabled = canStart,
                     ) {
                         Text(
-                            text = stringResource(
-                                if (stage == TvSendStage.Preparing) {
-                                    R.string.send_preparing
-                                } else {
-                                    R.string.send_create_code
-                                },
-                            ),
+                            text = if (stage == TvSendStage.Preparing && sendTextMode) {
+                                "Preparing…"
+                            } else {
+                                stringResource(
+                                    if (stage == TvSendStage.Preparing) {
+                                        R.string.send_preparing
+                                    } else {
+                                        R.string.send_create_code
+                                    },
+                                )
+                            },
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         )
                     }
@@ -407,11 +420,13 @@ fun TvSendScreen(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
-                            Text(
-                                text = activeSession.segments.joinToString("  –  "),
-                                style = MaterialTheme.typography.displayLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(
+                                    text = activeSession.segments.joinToString("  –  "),
+                                    style = MaterialTheme.typography.displayLarge,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
                         }
                     }
 
@@ -483,11 +498,7 @@ fun TvSendScreen(
 
         TvSendStage.Done -> {
             val sentCount = summary?.filesOk ?: 1L
-            val sentText = if (activeSendIsText) {
-                stringResource(R.string.send_text_done)
-            } else {
-                "${tvSendDoneBodyText(sentCount)} (${formatSiBytes(summary?.bytes ?: bytesTotal)})"
-            }
+            val failedCount = summary?.filesFailed ?: 0L
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -496,15 +507,34 @@ fun TvSendScreen(
                     .padding(32.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.send_done),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = sentText,
-                    style = MaterialTheme.typography.titleLarge,
-                )
+                if (failedCount > 0L) {
+                    Text(
+                        text = tvSendSomeFailedText(failedCount),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    if (!activeSendIsText && sentCount > 0L) {
+                        Text(
+                            text = "${tvSendDoneBodyText(sentCount)} (${formatSiBytes(summary?.bytes ?: bytesTotal)})",
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                    }
+                } else {
+                    val sentText = if (activeSendIsText) {
+                        stringResource(R.string.send_text_done)
+                    } else {
+                        "${tvSendDoneBodyText(sentCount)} (${formatSiBytes(summary?.bytes ?: bytesTotal)})"
+                    }
+                    Text(
+                        text = stringResource(R.string.send_done),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = sentText,
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
                 Button(onClick = ::resetToPicking) {
                     Text(text = stringResource(R.string.done))
                 }

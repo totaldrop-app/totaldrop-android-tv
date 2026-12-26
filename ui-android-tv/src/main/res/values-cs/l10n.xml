@@ -57,6 +57,13 @@
         <item quantity="other">Všech %1$,d souborů dorazilo v pořádku.</item>
     </plurals>
     <string name="send_done_body_eq_1">Soubor dorazil v pořádku.</string>
+    <plurals name="send_some_failed">
+        <item quantity="one">Jeden soubor nedorazil v pořádku a byl zahozen.</item>
+        <item quantity="few">%1$,d soubory nedorazily v pořádku a byly zahozeny.</item>
+        <item quantity="many">%1$,d souboru nedorazilo v pořádku a bylo zahozeno.</item>
+        <item quantity="other">%1$,d souborů nedorazilo v pořádku a bylo zahozeno.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">Jeden soubor nedorazil v pořádku a byl zahozen.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d položka · %2$s</item>
         <item quantity="few">%1$,d položky · %2$s</item>

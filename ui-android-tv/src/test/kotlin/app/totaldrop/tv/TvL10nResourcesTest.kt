@@ -49,6 +49,27 @@ class TvL10nResourcesTest {
     }
 
     @Test
+    fun `resolveSendSomeFailedResource selects singular string for 1 and plural otherwise`() {
+        assertEquals(
+            SendDoneBodyResource.Singular(R.string.send_some_failed_eq_1, 1L),
+            resolveSendSomeFailedResource(1L),
+        )
+        assertEquals(
+            SendDoneBodyResource.Plural(R.plurals.send_some_failed, 2, 2L),
+            resolveSendSomeFailedResource(2L),
+        )
+        assertEquals(
+            SendDoneBodyResource.Plural(R.plurals.send_some_failed, 21, 21L),
+            resolveSendSomeFailedResource(21L),
+        )
+    }
+
+    @Test
+    fun `isolateLtrCode wraps code with Unicode FSI and PDI`() {
+        assertEquals("\u20687-harbor-rocket\u2069", isolateLtrCode("7-harbor-rocket"))
+    }
+
+    @Test
     fun `plural quantity clamps safely to non-negative Int`() {
         assertEquals(0, tvPluralQuantity(-5L))
         assertEquals(0, tvPluralQuantity(0L))
@@ -66,7 +87,7 @@ class TvL10nResourcesTest {
     }
 
     @Test
-    fun `generated l10n xmls cover RTL locales and include send_done_body_eq_1`() {
+    fun `generated l10n xmls cover RTL locales and include eq_1 siblings`() {
         val resDir = resolveResDir()
         assertTrue("Expected locales_config.xml", File(resDir, "xml/locales_config.xml").isFile)
         val requiredDirs = listOf("values", "values-ar", "values-fa", "values-he", "values-iw", "values-ur", "values-tr")
@@ -75,22 +96,18 @@ class TvL10nResourcesTest {
             val xml = File(resDir, "$dir/l10n.xml")
             assertTrue("Missing generated file: ${xml.path}", xml.isFile)
             val doc = factory.newDocumentBuilder().parse(xml)
+            val names = mutableSetOf<String>()
             val strings = doc.getElementsByTagName("string")
-            var foundEq1 = false
             for (i in 0 until strings.length) {
-                val node = strings.item(i)
-                val name = node.attributes?.getNamedItem("name")?.nodeValue
-                if (name == "send_done_body_eq_1") {
-                    foundEq1 = true
-                    break
-                }
+                strings.item(i).attributes?.getNamedItem("name")?.nodeValue?.let(names::add)
             }
-            assertTrue("Missing send_done_body_eq_1 in $dir/l10n.xml", foundEq1)
+            assertTrue("Missing send_done_body_eq_1 in $dir/l10n.xml", "send_done_body_eq_1" in names)
+            assertTrue("Missing send_some_failed_eq_1 in $dir/l10n.xml", "send_some_failed_eq_1" in names)
         }
     }
 
     @Test
-    fun `send_done_body_eq_1 strings with format tokens use %1$,d compatible with singular count arg`() {
+    fun `eq_1 strings with format tokens use %1$,d compatible with singular count arg`() {
         val resDir = resolveResDir()
         val factory = DocumentBuilderFactory.newInstance()
         val valueDirs = resDir.listFiles { f -> f.isDirectory && f.name.startsWith("values") }
@@ -104,11 +121,12 @@ class TvL10nResourcesTest {
             val strings = doc.getElementsByTagName("string")
             for (i in 0 until strings.length) {
                 val node = strings.item(i)
-                if (node.attributes?.getNamedItem("name")?.nodeValue == "send_done_body_eq_1") {
+                val name = node.attributes?.getNamedItem("name")?.nodeValue
+                if (name == "send_done_body_eq_1" || name == "send_some_failed_eq_1") {
                     val value = node.textContent.orEmpty()
                     if (value.contains('%')) {
                         assertTrue(
-                            "Expected %1$,d in ${dir.name}/l10n.xml send_done_body_eq_1, got: $value",
+                            "Expected %1$,d in ${dir.name}/l10n.xml $name, got: $value",
                             value.contains("%1$,d"),
                         )
                         placeholderLocales += 1
@@ -116,6 +134,6 @@ class TvL10nResourcesTest {
                 }
             }
         }
-        assertTrue("Expected locales with %1$,d in send_done_body_eq_1", placeholderLocales >= 5)
+        assertTrue("Expected locales with %1$,d in eq_1 strings", placeholderLocales >= 5)
     }
 }

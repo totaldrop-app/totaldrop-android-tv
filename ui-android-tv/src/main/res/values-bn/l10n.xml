@@ -51,6 +51,10 @@
         <item quantity="other">%1$,dটি ফাইলই অক্ষত অবস্থায় পৌঁছেছে।</item>
     </plurals>
     <string name="send_done_body_eq_1">ফাইলটি অক্ষত অবস্থায় পৌঁছেছে।</string>
+    <plurals name="send_some_failed">
+        <item quantity="other">%1$,dটি ফাইল অক্ষত অবস্থায় পৌঁছায়নি, তাই বাতিল করা হয়েছে।</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">একটি ফাইল অক্ষত অবস্থায় পৌঁছায়নি, তাই বাতিল করা হয়েছে।</string>
     <plurals name="items_and_size">
         <item quantity="other">%1$,dটি আইটেম · %2$s</item>
     </plurals>

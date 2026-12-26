@@ -55,6 +55,12 @@
         <item quantity="other">Les %1$,d fichiers sont arrivés intacts.</item>
     </plurals>
     <string name="send_done_body_eq_1">%1$,d fichier est arrivé intact.</string>
+    <plurals name="send_some_failed">
+        <item quantity="one">%1$,d fichier n\'est pas arrivé intact et a été supprimé.</item>
+        <item quantity="many">%1$,d de fichiers ne sont pas arrivés intacts et ont été supprimés.</item>
+        <item quantity="other">%1$,d fichiers ne sont pas arrivés intacts et ont été supprimés.</item>
+    </plurals>
+    <string name="send_some_failed_eq_1">%1$,d fichier n\'est pas arrivé intact et a été supprimé.</string>
     <plurals name="items_and_size">
         <item quantity="one">%1$,d élément · %2$s</item>
         <item quantity="many">%1$,d d\'éléments · %2$s</item>

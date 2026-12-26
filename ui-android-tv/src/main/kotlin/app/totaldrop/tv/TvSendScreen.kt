@@ -41,6 +41,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -117,7 +120,9 @@ fun TvSendScreen(
         }
     }
 
-    BackHandler(enabled = isBusy && !showCancelConfirm) {
+    // Keep enabled while the dialog opens so a quick second Back press before the dialog
+    // window gains focus dismisses the confirmation instead of finishing the activity.
+    BackHandler(enabled = isBusy) {
         when (resolveTvSendBackAction(isBusy = isBusy, showingCancelConfirm = showCancelConfirm)) {
             TvSendBackAction.ShowCancelConfirm -> showCancelConfirm = true
             TvSendBackAction.DismissCancelConfirm -> showCancelConfirm = false
@@ -609,7 +614,9 @@ fun TvSendScreen(
                 keepGoingFocus.requestFocus()
             }
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { paneTitle = "Stop this transfer?" },
                 shape = RoundedCornerShape(24.dp),
                 colors = SurfaceDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -623,6 +630,7 @@ fun TvSendScreen(
                     Text(
                         text = "Stop this transfer?",
                         style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.semantics { heading() },
                     )
                     Text(
                         text = "The other side will be told the transfer stopped.",

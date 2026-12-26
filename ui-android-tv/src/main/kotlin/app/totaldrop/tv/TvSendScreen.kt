@@ -109,9 +109,11 @@ fun TvSendScreen(
 
     val keepGoingFocus = remember { FocusRequester() }
 
-    val isBusy = stage == TvSendStage.Preparing ||
+    fun isStageBusy(): Boolean = stage == TvSendStage.Preparing ||
         stage == TvSendStage.WaitingForPeer ||
         stage == TvSendStage.Transferring
+
+    val isBusy = isStageBusy()
 
     LaunchedEffect(isBusy) {
         onBusyChanged(isBusy)
@@ -633,7 +635,7 @@ fun TvSendScreen(
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "The other side will be told the transfer stopped.",
+                        text = "The transfer will be stopped on this device. If the receiver is already connected, it will be notified.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -650,7 +652,11 @@ fun TvSendScreen(
                         OutlinedButton(
                             onClick = {
                                 showCancelConfirm = false
-                                resetToPicking()
+                                // Read live stage so a late click cannot wipe a settled
+                                // Done/Failed screen while still allowing Preparing to cancel.
+                                if (isStageBusy()) {
+                                    resetToPicking()
+                                }
                             },
                         ) {
                             Text(

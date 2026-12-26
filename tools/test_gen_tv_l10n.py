@@ -227,8 +227,8 @@ class EscapingAndPluralTest(unittest.TestCase):
             )
             fr_root = ET.parse(res_dir / "values-fr" / "l10n.xml").getroot()
             fr_strings = {el.attrib["name"]: el.text for el in fr_root.findall("string")}
-            self.assertEqual(fr_strings["send_done_body_eq_0"], "%1$d fichier.")
-            self.assertEqual(fr_strings["send_done_body_eq_1"], "%1$d fichier.")
+            self.assertEqual(fr_strings["send_done_body_eq_0"], "%1$,d fichier.")
+            self.assertEqual(fr_strings["send_done_body_eq_1"], "%1$,d fichier.")
 
 
 class GeneratorIntegrationTest(unittest.TestCase):
@@ -365,7 +365,7 @@ class GeneratorIntegrationTest(unittest.TestCase):
             tr_root = ET.parse(res_dir / "values-tr" / "l10n.xml").getroot()
             tr_strings = {el.attrib["name"]: el.text for el in tr_root.findall("string")}
             self.assertEqual(tr_strings["verification_title"], "Doğrulama kelimeleri")
-            self.assertEqual(tr_strings["progress_percent"], "%%%1$d")
+            self.assertEqual(tr_strings["progress_percent"], "%%%1$,d")
             self.assertEqual(tr_strings["send_done_body_eq_1"], "Dosya sağlam ulaştı.")
             tr_plurals = {
                 el.attrib["name"]: {
@@ -374,11 +374,11 @@ class GeneratorIntegrationTest(unittest.TestCase):
                 for el in tr_root.findall("plurals")
             }
             self.assertEqual(
-                tr_plurals["receive_offer_summary"], {"other": "%1$d dosya · %2$s"}
+                tr_plurals["receive_offer_summary"], {"other": "%1$,d dosya · %2$s"}
             )
             self.assertEqual(
                 tr_plurals["send_done_body"],
-                {"other": "%1$d dosya sağlam ulaştı."},
+                {"other": "%1$,d dosya sağlam ulaştı."},
             )
 
             # Russian keeps =1 separate from CLDR `one` (which also matches 21).
@@ -390,7 +390,7 @@ class GeneratorIntegrationTest(unittest.TestCase):
                 for item in ru_root.find("plurals[@name='send_done_body']").findall("item")
             }
             self.assertEqual(
-                ru_plurals, {"one": "%1$d файл.", "other": "%1$d файлов."}
+                ru_plurals, {"one": "%1$,d файл.", "other": "%1$,d файлов."}
             )
 
             # French omits =1, so sibling send_done_body_eq_1 inherits French `one`
@@ -560,6 +560,134 @@ class GeneratorIntegrationTest(unittest.TestCase):
             self.assertEqual(pt_br_strings["verification_title"], "Verification words")
             self.assertEqual(pt_br_strings["verification_hint"], "Check the four words.")
             self.assertEqual(pt_br_strings["error_wrong_code"], "Wrong code.")
+
+    def test_check_mode_fails_on_edited_and_deleted_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir, status_path = self._write_fixture(root)
+            res_dir = root / "res"
+            args = [
+                "--arb-dir",
+                str(arb_dir),
+                "--status-file",
+                str(status_path),
+                "--res-dir",
+                str(res_dir),
+            ]
+            self.assertEqual(gen_tv_l10n.main(args), 0)
+            self.assertEqual(gen_tv_l10n.main([*args, "--check"]), 0)
+
+            target = res_dir / "values-tr" / "l10n.xml"
+            original = target.read_text(encoding="utf-8")
+            target.write_text(original + "<!-- drift -->\n", encoding="utf-8")
+            self.assertEqual(gen_tv_l10n.main([*args, "--check"]), 1)
+
+            target.unlink()
+            self.assertEqual(gen_tv_l10n.main([*args, "--check"]), 1)
+
+            self.assertEqual(gen_tv_l10n.main(args), 0)
+            self.assertEqual(gen_tv_l10n.main([*args, "--check"]), 0)
+
+    def test_dropped_placeholder_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir, status_path = self._write_fixture(root)
+            tr_path = arb_dir / "app_tr.arb"
+            tr_data = json.loads(tr_path.read_text(encoding="utf-8"))
+            tr_data["sendTextTooLong"] = "Metin çok uzun."
+            tr_path.write_text(json.dumps(tr_data), encoding="utf-8")
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(root / "res"),
+                    ]
+                ),
+                1,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir, status_path = self._write_fixture(root)
+            ru_path = arb_dir / "app_ru.arb"
+            ru_data = json.loads(ru_path.read_text(encoding="utf-8"))
+            ru_data["sendDoneBody"] = (
+                "{count, plural, =1{Один файл.} one{{count} файл.} other{Все файлы.}}"
+            )
+            ru_path.write_text(json.dumps(ru_data), encoding="utf-8")
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(root / "res"),
+                    ]
+                ),
+                1,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            arb_dir, status_path = self._write_fixture(root)
+            ru_path = arb_dir / "app_ru.arb"
+            ru_data = json.loads(ru_path.read_text(encoding="utf-8"))
+            ru_data["itemsAndSize"] = (
+                "{count, plural, one{Один элемент} other{{count} элементов · {size}}}"
+            )
+            ru_path.write_text(json.dumps(ru_data), encoding="utf-8")
+            self.assertEqual(
+                gen_tv_l10n.main(
+                    [
+                        "--arb-dir",
+                        str(arb_dir),
+                        "--status-file",
+                        str(status_path),
+                        "--res-dir",
+                        str(root / "res"),
+                    ]
+                ),
+                1,
+            )
+
+    def test_collapsible_whitespace_is_quoted(self) -> None:
+        self.assertEqual(
+            gen_tv_l10n.format_android_text(" leading", [], "ctx"),
+            '" leading"',
+        )
+        self.assertEqual(
+            gen_tv_l10n.format_android_text("trailing ", [], "ctx"),
+            '"trailing "',
+        )
+        self.assertEqual(
+            gen_tv_l10n.format_android_text("double  space", [], "ctx"),
+            '"double  space"',
+        )
+        self.assertEqual(
+            gen_tv_l10n.format_android_text('@quoted  "x"', [], "ctx"),
+            '"@quoted  \\"x\\""',
+        )
+
+    def test_decimal_pattern_vs_plain_int_placeholder(self) -> None:
+        data = {
+            "@grouped": {
+                "placeholders": {
+                    "n": {"type": "int", "format": "decimalPattern"},
+                    "p": {"type": "int"},
+                }
+            }
+        }
+        specs = gen_tv_l10n.extract_placeholders(data, "grouped")
+        self.assertEqual(
+            gen_tv_l10n.format_android_text("{n} / {p}", specs, "ctx"),
+            "%1$,d / %2$d",
+        )
 
 
 if __name__ == "__main__":

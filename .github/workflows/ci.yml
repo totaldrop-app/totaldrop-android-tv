@@ -108,6 +108,10 @@ jobs:
             sh "$unit/build.sh" --check-recipe
             sh "$unit/verify.sh" --check-recipe
           done
+      - name: Verify TV l10n generator tests and generated resources
+        run: |
+          PYTHONPATH=tools python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+          python3 -B tools/gen_tv_l10n.py --check
 
   rust-bridge:
     name: Rust & JNI bridge (${{ matrix.os }})

@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -79,6 +81,7 @@ fun TvSendScreen(
 
     var stage by remember { mutableStateOf(TvSendStage.Picking) }
     var sendTextMode by remember { mutableStateOf(false) }
+    var activeSendIsText by remember { mutableStateOf(false) }
     var textPayload by remember { mutableStateOf("") }
     var strongCode by remember { mutableStateOf(false) }
     val selectedPaths = remember { mutableStateListOf<String>() }
@@ -131,6 +134,7 @@ fun TvSendScreen(
     fun resetToPicking() {
         stopActiveTransfer()
         session = null
+        activeSendIsText = false
         verificationWords = emptyList()
         bytesDone = 0L
         bytesTotal = 0L
@@ -141,13 +145,15 @@ fun TvSendScreen(
 
     fun beginSend() {
         stopActiveTransfer()
+        val isTextSend = sendTextMode
+        activeSendIsText = isTextSend
         val stopper = bridge.newStopper()
         activeStopper = stopper
         stage = TvSendStage.Preparing
         val job = scope.launch {
             var registeredSession: TvSendSession? = null
             try {
-                val preparedResult = if (sendTextMode) {
+                val preparedResult = if (isTextSend) {
                     bridge.prepareSendText(
                         server = serverUrl,
                         text = textPayload,
@@ -242,14 +248,20 @@ fun TvSendScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Send from TV to Phone or Computer",
+                        text = stringResource(R.string.send_title),
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(onClick = { sendTextMode = !sendTextMode }) {
+                        OutlinedButton(
+                            onClick = { sendTextMode = !sendTextMode },
+                            enabled = stage == TvSendStage.Picking,
+                        ) {
                             Text(text = if (sendTextMode) "Mode: Text Note" else "Mode: TV Files")
                         }
-                        OutlinedButton(onClick = { strongCode = !strongCode }) {
+                        OutlinedButton(
+                            onClick = { strongCode = !strongCode },
+                            enabled = stage == TvSendStage.Picking,
+                        ) {
                             Text(text = if (strongCode) "Code: 3 Words" else "Code: 2 Words")
                         }
                     }
@@ -282,7 +294,7 @@ fun TvSendScreen(
                     ) {
                         if (textPayload.isEmpty()) {
                             Text(
-                                text = "Type or paste a URL, Wi-Fi note, or snippet with your TV remote…",
+                                text = stringResource(R.string.send_text_hint),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -335,17 +347,19 @@ fun TvSendScreen(
                         enabled = canStart,
                     ) {
                         Text(
-                            text = if (stage == TvSendStage.Preparing) {
-                                "Preparing & Reserving Code…"
-                            } else {
-                                "Generate Pairing Code & QR"
-                            },
+                            text = stringResource(
+                                if (stage == TvSendStage.Preparing) {
+                                    R.string.send_preparing
+                                } else {
+                                    R.string.send_create_code
+                                },
+                            ),
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         )
                     }
                     if (stage == TvSendStage.Preparing) {
                         OutlinedButton(onClick = ::resetToPicking) {
-                            Text(text = "Cancel")
+                            Text(text = stringResource(R.string.cancel))
                         }
                     }
                 }
@@ -369,11 +383,13 @@ fun TvSendScreen(
                     verticalArrangement = Arrangement.spacedBy(22.dp),
                 ) {
                     Text(
-                        text = if (stage == TvSendStage.WaitingForPeer) {
-                            "Ready to Pair — Enter Code or Scan QR"
-                        } else {
-                            "Sending Encrypted Data"
-                        },
+                        text = stringResource(
+                            if (stage == TvSendStage.WaitingForPeer) {
+                                R.string.send_waiting
+                            } else {
+                                R.string.send_sending
+                            },
+                        ),
                         style = MaterialTheme.typography.headlineMedium,
                     )
 
@@ -387,7 +403,7 @@ fun TvSendScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = "One-Time Transfer Code",
+                                text = stringResource(R.string.send_your_code),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
@@ -407,7 +423,12 @@ fun TvSendScreen(
                         TvTransferProgressBar(done = bytesDone, total = bytesTotal)
                     } else if (activeSession != null) {
                         Text(
-                            text = "${activeSession.items} item(s) • ${formatSiBytes(activeSession.totalBytes)}",
+                            text = pluralStringResource(
+                                R.plurals.items_and_size,
+                                tvPluralQuantity(activeSession.items),
+                                activeSession.items,
+                                formatSiBytes(activeSession.totalBytes),
+                            ),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -415,7 +436,7 @@ fun TvSendScreen(
 
                     Spacer(modifier = Modifier.weight(1f))
                     OutlinedButton(onClick = ::resetToPicking) {
-                        Text(text = "Stop Transfer")
+                        Text(text = stringResource(R.string.stop))
                     }
                 }
 
@@ -445,13 +466,13 @@ fun TvSendScreen(
                             )
                             Spacer(modifier = Modifier.height(20.dp))
                             Text(
-                                text = "Scan with Phone Camera",
+                                text = stringResource(R.string.send_qr_hint),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Opens TotalDrop directly via verified App Links. The code stays in the #fragment and never touches the web server.",
+                                text = stringResource(R.string.send_code_hint),
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
@@ -461,6 +482,12 @@ fun TvSendScreen(
         }
 
         TvSendStage.Done -> {
+            val sentCount = summary?.filesOk ?: 1L
+            val sentText = if (activeSendIsText) {
+                stringResource(R.string.send_text_done)
+            } else {
+                "${tvSendDoneBodyText(sentCount)} (${formatSiBytes(summary?.bytes ?: bytesTotal)})"
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -470,21 +497,23 @@ fun TvSendScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Text(
-                    text = "Sent Intact",
+                    text = stringResource(R.string.send_done),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = "${summary?.filesOk ?: 1L} item(s) (${formatSiBytes(summary?.bytes ?: bytesTotal)}) verified end-to-end by the receiver.",
+                    text = sentText,
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Button(onClick = ::resetToPicking) {
-                    Text(text = "Send More")
+                    Text(text = stringResource(R.string.done))
                 }
             }
         }
 
         TvSendStage.Failed -> {
+            val errorKind = failure?.kind ?: TvErrorKind.Other
+            val detail = bridge.revealControls(failure?.detail.orEmpty())
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -494,16 +523,18 @@ fun TvSendScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Text(
-                    text = "Send Ended",
+                    text = stringResource(tvErrorMessageRes(errorKind)),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
-                Text(
-                    text = "${failure?.kind ?: TvErrorKind.Other}: ${bridge.revealControls(failure?.detail.orEmpty())}",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                if (detail.isNotBlank()) {
+                    Text(
+                        text = detail,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
                 Button(onClick = ::resetToPicking) {
-                    Text(text = "Back to Send")
+                    Text(text = stringResource(R.string.back))
                 }
             }
         }

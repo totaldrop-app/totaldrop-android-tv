@@ -8,7 +8,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 /**
- * Shared localization helpers bridging generated `values*/l10n.xml` resources
+ * Shared localization helpers bridging generated per-locale `l10n.xml` resources
  * (from `l10n/app/app_*.arb` via `tools/gen_tv_l10n.py`) into Compose for TV.
  */
 internal fun tvUseSendDoneSingular(count: Long): Boolean = count == 1L

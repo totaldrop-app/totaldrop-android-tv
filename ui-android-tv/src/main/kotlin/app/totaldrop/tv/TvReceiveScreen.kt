@@ -40,6 +40,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -242,11 +244,11 @@ fun TvReceiveScreen(
             when (stage) {
                 TvReceiveStage.Entering -> {
                     Text(
-                        text = "Enter Sender's 2-Word Code",
+                        text = stringResource(R.string.receive_title),
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Text(
-                        text = "Type the number and words shown on the sending phone, tablet, or computer.",
+                        text = stringResource(R.string.receive_code_help),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -275,7 +277,7 @@ fun TvReceiveScreen(
                     ) {
                         if (rawCodeInput.isEmpty()) {
                             Text(
-                                text = "Example: 7-harbor-rocket",
+                                text = stringResource(R.string.receive_code_hint),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -347,7 +349,7 @@ fun TvReceiveScreen(
 
                     if (invalidCodeWarning) {
                         Text(
-                            text = "Enter a valid TotalDrop code (a number followed by two or three words).",
+                            text = stringResource(R.string.receive_code_invalid),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -359,7 +361,7 @@ fun TvReceiveScreen(
                             modifier = Modifier.focusRequester(connectButtonFocus),
                         ) {
                             Text(
-                                text = "Connect",
+                                text = stringResource(R.string.receive_connect),
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                             )
                         }
@@ -378,7 +380,7 @@ fun TvReceiveScreen(
 
                 TvReceiveStage.Connecting -> {
                     Text(
-                        text = "Connecting with ${bridge.revealControls(rawCodeInput)}...",
+                        text = "${stringResource(R.string.receive_connecting)} (${bridge.revealControls(rawCodeInput)})",
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Text(
@@ -387,7 +389,7 @@ fun TvReceiveScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedButton(onClick = ::resetToEntering) {
-                        Text(text = "Stop")
+                        Text(text = stringResource(R.string.stop))
                     }
                 }
 
@@ -400,17 +402,26 @@ fun TvReceiveScreen(
                             declineButtonFocus.requestFocus()
                         }
                         Text(
-                            text = if (incoming.isText) "Incoming Text Note" else "Incoming File Offer",
+                            text = stringResource(
+                                if (incoming.isText) R.string.receive_offer_text else R.string.receive_offer,
+                            ),
                             style = MaterialTheme.typography.headlineMedium,
                         )
                         VerificationWordsBanner(words = incoming.words)
 
+                        val offerSummary = if (incoming.isText) {
+                            "${stringResource(R.string.receive_offer_text_note)} (${formatSiBytes(incoming.totalBytes)})"
+                        } else {
+                            val base = pluralStringResource(
+                                R.plurals.receive_offer_summary,
+                                tvPluralQuantity(incoming.files),
+                                incoming.files,
+                                formatSiBytes(incoming.totalBytes),
+                            )
+                            if (incoming.folders > 0L) "$base · ${incoming.folders} folder(s)" else base
+                        }
                         Text(
-                            text = if (incoming.isText) {
-                                "Text message (${formatSiBytes(incoming.totalBytes)}) — displayed in memory, not written to disk."
-                            } else {
-                                "${incoming.files} file(s), ${incoming.folders} folder(s) • ${formatSiBytes(incoming.totalBytes)}"
-                            },
+                            text = offerSummary,
                             style = MaterialTheme.typography.titleLarge,
                         )
 
@@ -423,7 +434,7 @@ fun TvReceiveScreen(
                         }
                         if (incoming.names.size > 6) {
                             Text(
-                                text = "…and ${incoming.names.size - 6} more",
+                                text = stringResource(R.string.receive_and_more, incoming.names.size - 6),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -483,7 +494,7 @@ fun TvReceiveScreen(
                                 },
                             ) {
                                 Text(
-                                    text = if (incoming.isText) "Show Text" else "Accept & Save",
+                                    text = stringResource(R.string.receive_accept),
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                                 )
                             }
@@ -514,7 +525,7 @@ fun TvReceiveScreen(
                                 },
                                 modifier = Modifier.focusRequester(declineButtonFocus),
                             ) {
-                                Text(text = "Decline")
+                                Text(text = stringResource(R.string.receive_decline))
                             }
                         }
                     }
@@ -534,19 +545,21 @@ fun TvReceiveScreen(
 
                 TvReceiveStage.Transferring -> {
                     Text(
-                        text = "Receiving Encrypted Transfer",
+                        text = stringResource(R.string.receive_receiving),
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     TvTransferProgressBar(done = bytesDone, total = bytesTotal)
                     OutlinedButton(onClick = ::resetToEntering) {
-                        Text(text = "Stop Transfer")
+                        Text(text = stringResource(R.string.stop))
                     }
                 }
 
                 TvReceiveStage.Done -> {
                     val result = summary
                     Text(
-                        text = if (result?.text != null) "Received Text" else "Transfer Complete",
+                        text = stringResource(
+                            if (result?.text != null) R.string.receive_text_done else R.string.receive_done,
+                        ),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -566,41 +579,55 @@ fun TvReceiveScreen(
                         }
                         if (safeText.hidden) {
                             Text(
-                                text = "Note: hidden control or direction characters were revealed as <U+XXXX>.",
+                                text = stringResource(R.string.receive_text_hidden),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (safeText.short) {
                             Text(
-                                text = "Note: showing the first 16,384 characters on screen.",
+                                text = stringResource(R.string.receive_text_shortened),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     } else if (result != null) {
+                        val doneSummary = pluralStringResource(
+                            R.plurals.receive_offer_summary,
+                            tvPluralQuantity(result.filesOk),
+                            result.filesOk,
+                            formatSiBytes(result.bytes),
+                        )
+                        val savedTo = stringResource(
+                            R.string.receive_save_to,
+                            bridge.revealControls(downloadsDirectory.absolutePath),
+                        )
                         Text(
-                            text = "${result.filesOk} file(s) verified (${formatSiBytes(result.bytes)}) saved to ${bridge.revealControls(downloadsDirectory.absolutePath)}",
+                            text = "$doneSummary · $savedTo",
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
                     Button(onClick = ::resetToEntering) {
-                        Text(text = "Done")
+                        Text(text = stringResource(R.string.done))
                     }
                 }
 
                 TvReceiveStage.Failed -> {
+                    val errorKind = failure?.kind ?: TvErrorKind.Other
+                    val detail = bridge.revealControls(failure?.detail.orEmpty())
                     Text(
-                        text = "Could Not Complete Receive",
+                        text = stringResource(tvErrorMessageRes(errorKind)),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    Text(
-                        text = "${failure?.kind ?: TvErrorKind.Other}: ${bridge.revealControls(failure?.detail.orEmpty())}",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    if (detail.isNotBlank()) {
+                        Text(
+                            text = detail,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                     Button(onClick = ::resetToEntering) {
-                        Text(text = "Try Again")
+                        Text(text = stringResource(R.string.try_again))
                     }
                 }
             }
@@ -710,13 +737,18 @@ internal fun VerificationWordsBanner(words: List<String>) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "Verification Words (must match the other screen)",
+            text = stringResource(R.string.verification_title),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
             text = words.joinToString("   •   "),
             style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        Text(
+            text = stringResource(R.string.verification_hint),
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }

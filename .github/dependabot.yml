@@ -3,6 +3,8 @@
 
 version: 2
 updates:
+  # Note: until repository cutover, upstream totaldrop-app/totaldrop remains authoritative
+  # for mirrored crates/ manifests on syncs.
   - package-ecosystem: cargo
     directory: /
     schedule:
@@ -20,6 +22,17 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 3
+    groups:
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin.android"
+          - "org.jetbrains.kotlin.plugin.compose"
+      androidx-lifecycle:
+        patterns:
+          - "androidx.lifecycle:*"
+      kotlinx-coroutines:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-coroutines-*"
   # Actions are pinned to commit SHAs; Dependabot keeps SHA and version comments current.
   - package-ecosystem: github-actions
     directory: /

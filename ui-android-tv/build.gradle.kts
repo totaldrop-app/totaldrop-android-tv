@@ -126,7 +126,7 @@ kotlin {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
 
     // Jetpack Compose for TV (Material 3 for TV 10-foot UI & D-Pad focus primitives)

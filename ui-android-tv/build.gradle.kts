@@ -130,7 +130,7 @@ dependencies {
     implementation(composeBom)
 
     // Jetpack Compose for TV (Material 3 for TV 10-foot UI & D-Pad focus primitives)
-    implementation("androidx.tv:tv-material:1.0.1")
+    implementation("androidx.tv:tv-material:1.1.0")
     implementation("androidx.tv:tv-foundation:1.0.0")
 
     // Compose core UI primitives

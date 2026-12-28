@@ -92,11 +92,13 @@
     <string name="error_code_not_in_use">Цей код не використовується: його введено з помилкою, термін його дії минув або його вже використано. Попросіть у відправника новий.</string>
     <string name="error_code_expired">Термін дії коду минув, а ним так ніхто й не скористався. Надішліть ще раз, щоб отримати новий код.</string>
     <string name="error_bad_server">Неправильна адреса сервера. Вона має починатися з wss://.</string>
+    <string name="error_rate_limited">Занадто часті спроби; зачекайте трохи й спробуйте знову.</string>
     <string name="error_connect">Не вдалося підключитися до іншого пристрою. Переконайтеся, що обидва пристрої в мережі, і спробуйте знову.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Не вдалося прочитати або зберегти файл.</string>
     <string name="error_text_damaged">Текст надійшов не цілим, тому його не показано.</string>
+    <string name="error_relay_limit_exceeded">Ця передача перевищує обмеження розміру розміщеного ретранслятора. Вимкніть режим конфіденційності для прямої передачі або скористайтеся власним ретранслятором.</string>
     <string name="error_other">Щось пішло не так.</string>
     <string name="cause_timed_out">З\'єднання перестало відповідати. Можливо, один із пристроїв втратив мережу або перейшов у режим сну.</string>
     <string name="cause_connection_lost">З\'єднання з іншим пристроєм обірвалося.</string>

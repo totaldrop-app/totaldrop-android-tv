@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">این کد در حال استفاده نیست: اشتباه تایپ شده، منقضی شده یا قبلا استفاده شده است. از فرستنده یک کد جدید بخواهید.</string>
     <string name="error_code_expired">کد پیش از آنکه کسی از آن استفاده کند منقضی شد. برای گرفتن کد جدید دوباره ارسال کنید.</string>
     <string name="error_bad_server">نشانی سرور معتبر نیست. باید با wss:// شروع شود.</string>
+    <string name="error_rate_limited">تلاش‌ها بیش از حد پیاپی است؛ لحظه‌ای صبر کنید و دوباره امتحان کنید.</string>
     <string name="error_connect">اتصال به دستگاه دیگر ممکن نشد. مطمئن شوید هر دو دستگاه آنلاین هستند و دوباره تلاش کنید.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">یک فایل خوانده یا ذخیره نشد.</string>
     <string name="error_text_damaged">متن سالم نرسید، برای همین نمایش داده نمی‌شود.</string>
+    <string name="error_relay_limit_exceeded">این انتقال از سقف حجم سرور رلهٔ میزبانی‌شده بیشتر است. برای انتقال مستقیم حالت حریم خصوصی را خاموش کنید یا از رلهٔ خودمیزبان استفاده کنید.</string>
     <string name="error_other">مشکلی پیش آمد.</string>
     <string name="cause_timed_out">اتصال دیگر پاسخ نمی‌دهد. شاید یکی از دستگاه‌ها شبکه را از دست داده یا به حالت خواب رفته باشد.</string>
     <string name="cause_connection_lost">اتصال با دستگاه دیگر قطع شد.</string>

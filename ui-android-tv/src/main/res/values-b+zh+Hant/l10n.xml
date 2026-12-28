@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">這組代碼目前未使用：可能輸入錯誤、已過期或已被使用。請向傳送者索取新的代碼。</string>
     <string name="error_code_expired">代碼在有人使用之前就已過期。請重新傳送以取得新的代碼。</string>
     <string name="error_bad_server">伺服器位址無效。必須以 wss:// 開頭。</string>
+    <string name="error_rate_limited">嘗試過於頻繁，請稍候片刻再試。</string>
     <string name="error_connect">無法連線到另一部裝置。請確認兩部裝置都已連上網路，然後再試一次。</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">無法讀取或儲存某個檔案。</string>
     <string name="error_text_damaged">文字未完整送達，因此不顯示。</string>
+    <string name="error_relay_limit_exceeded">此次傳輸超出了託管中繼的大小限制。請關閉隱私模式以進行直連傳輸，或使用自建中繼。</string>
     <string name="error_other">發生錯誤。</string>
     <string name="cause_timed_out">連線已停止回應。其中一台裝置可能中斷了網路或進入了睡眠。</string>
     <string name="cause_connection_lost">與另一台裝置的連線已中斷。</string>

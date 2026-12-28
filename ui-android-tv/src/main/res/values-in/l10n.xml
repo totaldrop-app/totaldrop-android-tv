@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">Kode itu tidak sedang digunakan: salah ketik, sudah kedaluwarsa, atau sudah dipakai. Minta kode baru dari pengirim.</string>
     <string name="error_code_expired">Kode kedaluwarsa sebelum ada yang memakainya. Kirim lagi untuk mendapatkan kode baru.</string>
     <string name="error_bad_server">Alamat server tidak valid. Harus diawali wss://.</string>
+    <string name="error_rate_limited">Terlalu sering mencoba; tunggu sebentar lalu coba lagi.</string>
     <string name="error_connect">Tidak dapat terhubung ke perangkat lain. Pastikan kedua perangkat online, lalu coba lagi.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Sebuah file tidak dapat dibaca atau disimpan.</string>
     <string name="error_text_damaged">Teks tidak tiba dengan utuh, jadi tidak ditampilkan.</string>
+    <string name="error_relay_limit_exceeded">Transfer ini melebihi batas ukuran relai yang dihosting. Matikan mode privasi untuk transfer langsung, atau gunakan relai yang dihosting sendiri.</string>
     <string name="error_other">Terjadi kesalahan.</string>
     <string name="cause_timed_out">Koneksi berhenti merespons. Salah satu perangkat mungkin kehilangan jaringan atau masuk mode tidur.</string>
     <string name="cause_connection_lost">Koneksi ke perangkat lain terputus.</string>

@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">Ο κωδικός δεν χρησιμοποιείται: πληκτρολογήθηκε λάθος, έληξε ή έχει ήδη χρησιμοποιηθεί. Ζητήστε νέο από τον αποστολέα.</string>
     <string name="error_code_expired">Ο κωδικός έληξε πριν τον χρησιμοποιήσει κάποιος. Στείλτε ξανά για να πάρετε νέο κωδικό.</string>
     <string name="error_bad_server">Η διεύθυνση του διακομιστή δεν είναι έγκυρη. Πρέπει να ξεκινά με wss://.</string>
+    <string name="error_rate_limited">Πάρα πολλές προσπάθειες σε σύντομο χρόνο· περιμένετε λίγο και δοκιμάστε ξανά.</string>
     <string name="error_connect">Δεν ήταν δυνατή η σύνδεση με την άλλη συσκευή. Βεβαιωθείτε ότι και οι δύο συσκευές είναι συνδεδεμένες και δοκιμάστε ξανά.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Δεν ήταν δυνατή η ανάγνωση ή η αποθήκευση ενός αρχείου.</string>
     <string name="error_text_damaged">Το κείμενο δεν έφτασε ακέραιο, γι’ αυτό δεν εμφανίζεται.</string>
+    <string name="error_relay_limit_exceeded">Αυτή η μεταφορά υπερβαίνει το όριο μεγέθους του φιλοξενούμενου αναμεταδότη. Απενεργοποιήστε τη λειτουργία απορρήτου για απευθείας μεταφορά ή χρησιμοποιήστε δικό σας αναμεταδότη.</string>
     <string name="error_other">Κάτι πήγε στραβά.</string>
     <string name="cause_timed_out">Η σύνδεση σταμάτησε να αποκρίνεται. Μία από τις συσκευές ίσως έχασε το δίκτυο ή μπήκε σε αναστολή.</string>
     <string name="cause_connection_lost">Η σύνδεση με την άλλη συσκευή διακόπηκε.</string>

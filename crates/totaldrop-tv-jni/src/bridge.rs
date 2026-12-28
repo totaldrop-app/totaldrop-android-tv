@@ -142,11 +142,39 @@ fn clamp_u64(v: u64) -> i64 {
     i64::try_from(v).unwrap_or(i64::MAX)
 }
 
-fn route(privacy: bool) -> PathOptions {
+static NETWORK_GATEWAY: Mutex<Option<std::net::Ipv4Addr>> = Mutex::new(None);
+
+static NETWORK_CHANGE: LazyLock<totaldrop_core::path::NetworkChange> =
+    LazyLock::new(totaldrop_core::path::NetworkChange::new);
+
+fn parse_gateway(gateway: Option<&str>) -> Option<std::net::Ipv4Addr> {
+    let ip: std::net::Ipv4Addr = gateway?.trim().parse().ok()?;
+    if ip.is_unspecified() || ip.is_loopback() || ip.is_multicast() || ip.is_broadcast() {
+        return None;
+    }
+    Some(ip)
+}
+
+fn route_with(privacy: bool, gateway: Option<std::net::Ipv4Addr>) -> PathOptions {
+    let gateway = if privacy {
+        totaldrop_core::portmap::Gateway::Off
+    } else {
+        match gateway {
+            Some(ip) => totaldrop_core::portmap::Gateway::at_ip(ip),
+            None => totaldrop_core::portmap::Gateway::Auto,
+        }
+    };
     PathOptions {
         relay_only: privacy,
+        gateway,
+        network_change: Some(NETWORK_CHANGE.clone()),
         ..PathOptions::default()
     }
+}
+
+fn route(privacy: bool) -> PathOptions {
+    let gateway = NETWORK_GATEWAY.lock().ok().and_then(|g| *g);
+    route_with(privacy, gateway)
 }
 
 /// Categorized transfer error variants mapped from `totaldrop_core::Error`.
@@ -170,6 +198,8 @@ pub enum TvErrorKind {
     CodeExpired,
     /// Rendezvous server URL is invalid (must start with `wss://`).
     BadServer,
+    /// Rendezvous server refused because this address sent too many requests (#394).
+    RateLimited,
     /// Rendezvous server could not be reached or refused the request.
     Server,
     /// Neither direct QUIC nor encrypted relay connected.
@@ -180,6 +210,8 @@ pub enum TvErrorKind {
     Storage,
     /// Received text payload failed authentication or UTF-8 validation.
     TextDamaged,
+    /// Transfer exceeds the hosted relay's session size limit (ADR 0027).
+    RelayLimitExceeded,
     /// Unexpected internal or bridge error.
     Other,
 }
@@ -246,11 +278,13 @@ impl From<totaldrop_core::Error> for TvTransferError {
             E::Stopped => TvErrorKind::Stopped,
             E::Code(_) => TvErrorKind::InvalidCode,
             E::Rendezvous(_) if err.is_bad_server_address() => TvErrorKind::BadServer,
-            E::Rendezvous(_) => TvErrorKind::Server,
+            E::Rendezvous(_) if err.is_rate_limited() => TvErrorKind::RateLimited,
+            E::Rendezvous(_) | E::RendezvousTimeout => TvErrorKind::Server,
             E::Connect(_) => TvErrorKind::Connect,
+            E::RelayLimitExceeded { .. } => TvErrorKind::RelayLimitExceeded,
             E::InvalidOffer(_) => TvErrorKind::InvalidOffer,
             E::Io(_) => TvErrorKind::Storage,
-            _ => TvErrorKind::Other,
+            E::Protocol(_) | E::Random => TvErrorKind::Other,
         };
         Self {
             kind,
@@ -428,13 +462,113 @@ pub fn normalize_code(input: &str) -> Option<String> {
     totaldrop_proto::TransferCode::find(input).map(|c| c.to_string())
 }
 
+/// Row-major QR modules (`'1'` dark, `'0'` light) and side length (#29).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TvQrGridDto {
+    /// Row-major `'1'` and `'0'` characters (`width * width` long).
+    pub modules: String,
+    /// Number of modules per side, or `0` if `code` is invalid.
+    pub width: i32,
+}
+
 /// Strictly parses a `https://totaldrop.app/r#<code>` or `totaldrop://r/<code>` link (`T19`).
+///
+/// Uses [`totaldrop_proto::TransferCode::classify_link`] and returns `None` for both
+/// empty and invalid links to preserve the existing Kotlin caller contract until
+/// callers migrate to [`classify_link`].
 #[must_use]
 pub fn code_from_link(link: &str) -> Option<String> {
     if link.len() > MAX_JNI_LINK_BYTES {
         return None;
     }
-    totaldrop_proto::TransferCode::from_link(link).map(|c| c.to_string())
+    match totaldrop_proto::TransferCode::classify_link(link) {
+        totaldrop_proto::ReceiveLink::Code(code) => Some(code.to_string()),
+        totaldrop_proto::ReceiveLink::Empty | totaldrop_proto::ReceiveLink::Invalid => None,
+    }
+}
+
+/// Classifies a receive link via [`totaldrop_proto::TransferCode::classify_link`]:
+/// returns `Some(code)` when valid, `Some("")` for an empty receive link prefix,
+/// or `None` when invalid.
+#[must_use]
+pub fn classify_link(link: &str) -> Option<String> {
+    if link.len() > MAX_JNI_LINK_BYTES {
+        return None;
+    }
+    match totaldrop_proto::TransferCode::classify_link(link) {
+        totaldrop_proto::ReceiveLink::Code(code) => Some(code.to_string()),
+        totaldrop_proto::ReceiveLink::Empty => Some(String::new()),
+        totaldrop_proto::ReceiveLink::Invalid => None,
+    }
+}
+
+/// Returns whether `key` must be shown in English for locale `tag` (#509, #674).
+#[must_use]
+pub fn needs_english(tag: &str, key: &str) -> bool {
+    if tag.len() > MAX_JNI_LINK_BYTES || key.len() > MAX_JNI_LINK_BYTES {
+        return false;
+    }
+    totaldrop_l10n::needs_english(tag, key)
+}
+
+/// Returns whether locale `tag` has any unreviewed draft strings (ADR 0008).
+#[must_use]
+pub fn has_draft_translation(tag: &str) -> bool {
+    if tag.len() > MAX_JNI_LINK_BYTES {
+        return false;
+    }
+    totaldrop_l10n::has_drafts(tag)
+}
+
+/// Normalized ASCII `http://` or `https://` URL when `text` is a single safe web link (#53).
+#[must_use]
+pub fn single_web_url(text: &str) -> Option<String> {
+    if text.len() > MAX_JNI_LINK_BYTES {
+        return None;
+    }
+    totaldrop_proto::single_web_url(text)
+}
+
+/// QR modules for `https://totaldrop.app/r#<code>` at error-correction level M (#29).
+#[must_use]
+pub fn qr_for_code(code: &str) -> TvQrGridDto {
+    use qrcode::{Color, EcLevel, QrCode};
+    let Ok(parsed) = totaldrop_proto::TransferCode::parse(code) else {
+        return TvQrGridDto {
+            modules: String::new(),
+            width: 0,
+        };
+    };
+    let link = parsed.qr_link();
+    let Ok(qr) = QrCode::with_error_correction_level(link.as_bytes(), EcLevel::M) else {
+        return TvQrGridDto {
+            modules: String::new(),
+            width: 0,
+        };
+    };
+    let modules: String = qr
+        .to_colors()
+        .iter()
+        .map(|c| if *c == Color::Dark { '1' } else { '0' })
+        .collect();
+    TvQrGridDto {
+        modules,
+        width: i32::try_from(qr.width()).unwrap_or(0),
+    }
+}
+
+/// Records the active network's default IPv4 gateway (`None` clears it, #406).
+pub fn set_network_gateway(gateway: Option<&str>) {
+    let parsed = parse_gateway(gateway);
+    if let Ok(mut slot) = NETWORK_GATEWAY.lock() {
+        *slot = parsed;
+    }
+}
+
+/// Tells active transfers that the system's default network changed (#32).
+pub fn notify_network_changed() {
+    NETWORK_CHANGE.notify();
 }
 
 /// Reveals hidden BiDi and control characters inside an untrusted filename or label.
@@ -888,5 +1022,91 @@ mod tests {
         let ev = TvTransferEventDto::failed(TvTransferError::other("boom"));
         assert_eq!(ev.kind, TvEventKind::Failed);
         assert_eq!(ev.error.as_ref().map(|e| e.detail.as_str()), Some("boom"));
+
+        assert_eq!(
+            TvTransferError::from(E::RendezvousTimeout).kind,
+            TvErrorKind::Server
+        );
+        assert_eq!(
+            TvTransferError::from(E::RelayLimitExceeded {
+                bytes: 1024,
+                limit: 512,
+            })
+            .kind,
+            TvErrorKind::RelayLimitExceeded
+        );
+        assert_eq!(
+            TvTransferError::from(E::Rendezvous("too many requests".into())).kind,
+            TvErrorKind::RateLimited
+        );
+    }
+
+    #[test]
+    fn privacy_mode_forces_gateway_off_and_gateway_filter_rejects_special_ips() {
+        let gw: std::net::Ipv4Addr = "192.168.1.1"
+            .parse()
+            .unwrap_or(std::net::Ipv4Addr::LOCALHOST);
+        assert_eq!(parse_gateway(Some("192.168.1.1")), Some(gw));
+        assert_eq!(parse_gateway(Some("0.0.0.0")), None);
+        assert_eq!(parse_gateway(Some("127.0.0.1")), None);
+        assert_eq!(parse_gateway(Some("224.0.0.1")), None);
+        assert_eq!(parse_gateway(Some("255.255.255.255")), None);
+        assert_eq!(parse_gateway(None), None);
+
+        let private_opts = route_with(true, Some(gw));
+        assert!(private_opts.relay_only);
+        assert_eq!(private_opts.gateway, totaldrop_core::portmap::Gateway::Off);
+        assert!(private_opts.network_change.is_some());
+
+        let direct_opts = route_with(false, Some(gw));
+        assert!(!direct_opts.relay_only);
+        assert_eq!(
+            direct_opts.gateway,
+            totaldrop_core::portmap::Gateway::at_ip(gw)
+        );
+
+        set_network_gateway(Some("192.168.1.1"));
+        assert_eq!(route(true).gateway, totaldrop_core::portmap::Gateway::Off);
+        set_network_gateway(None);
+        notify_network_changed();
+    }
+
+    #[test]
+    fn classify_link_qr_and_l10n_helpers_match_core_contracts() {
+        assert_eq!(
+            classify_link("https://totaldrop.app/r#").as_deref(),
+            Some("")
+        );
+        assert_eq!(code_from_link("https://totaldrop.app/r#"), None);
+        assert_eq!(
+            classify_link("https://totaldrop.app/r#7-abandon-ability").as_deref(),
+            Some("7-abandon-ability")
+        );
+        assert_eq!(
+            classify_link("https://evil.example/r#7-abandon-ability"),
+            None
+        );
+
+        let grid = qr_for_code("7-abandon-ability");
+        assert!(grid.width > 0);
+        let side = usize::try_from(grid.width).unwrap_or(0);
+        assert_eq!(grid.modules.len(), side.saturating_mul(side));
+        assert!(grid.modules.bytes().all(|b| b == b'0' || b == b'1'));
+        assert_eq!(
+            qr_for_code("not-a-code"),
+            TvQrGridDto {
+                modules: String::new(),
+                width: 0,
+            }
+        );
+
+        assert!(!needs_english("en", "verificationTitle"));
+        assert!(!needs_english("xx", "verificationTitle"));
+        let _ = has_draft_translation("tr");
+        assert_eq!(
+            single_web_url("https://totaldrop.app/docs").as_deref(),
+            Some("https://totaldrop.app/docs")
+        );
+        assert_eq!(single_web_url("not a link"), None);
     }
 }

@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">Koodi ei ole käytössä: se kirjoitettiin väärin, on vanhentunut tai on jo käytetty. Pyydä lähettäjältä uusi.</string>
     <string name="error_code_expired">Koodi vanheni ennen kuin kukaan käytti sitä. Lähetä uudelleen saadaksesi uuden koodin.</string>
     <string name="error_bad_server">Palvelimen osoite ei ole kelvollinen. Sen on alettava wss://.</string>
+    <string name="error_rate_limited">Liian monta yritystä peräkkäin; odota hetki ja yritä uudelleen.</string>
     <string name="error_connect">Toiseen laitteeseen ei saatu yhteyttä. Varmista, että molemmat laitteet ovat verkossa, ja yritä uudelleen.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Tiedostoa ei voitu lukea tai tallentaa.</string>
     <string name="error_text_damaged">Teksti ei saapunut ehjänä, joten sitä ei näytetä.</string>
+    <string name="error_relay_limit_exceeded">Tämä siirto ylittää ylläpidetyn välityspalvelimen kokorajan. Poista yksityisyystila käytöstä suoraa siirtoa varten tai käytä itse ylläpidettyä välityspalvelinta.</string>
     <string name="error_other">Jokin meni vikaan.</string>
     <string name="cause_timed_out">Yhteys lakkasi vastaamasta. Toinen laitteista on ehkä menettänyt verkon tai mennyt lepotilaan.</string>
     <string name="cause_connection_lost">Yhteys toiseen laitteeseen katkesi.</string>

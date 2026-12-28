@@ -75,10 +75,12 @@
     <string name="error_code_not_in_use">Bu kod kullanımda değil: yanlış yazılmış, süresi dolmuş ya da zaten kullanılmış olabilir. Gönderenden yeni bir kod isteyin.</string>
     <string name="error_code_expired">Kodun süresi kimse kullanmadan doldu. Yeni bir kod almak için yeniden gönderin.</string>
     <string name="error_bad_server">Sunucu adresi geçerli değil. wss:// ile başlamalı.</string>
+    <string name="error_rate_limited">Çok sık denendi; biraz bekleyip yeniden deneyin.</string>
     <string name="error_connect">Diğer cihaza bağlanılamadı. İki cihazın da internete bağlı olduğundan emin olup yeniden deneyin.</string>
     <string name="error_invalid_offer">Teklif bir güvenlik kuralını çiğnediği için reddedildi.</string>
     <string name="error_storage">Bir dosya okunamadı ya da kaydedilemedi.</string>
     <string name="error_text_damaged">Metin eksiksiz ulaşmadı, bu yüzden gösterilmiyor.</string>
+    <string name="error_relay_limit_exceeded">Bu aktarım, barındırılan aktarma sunucusunun boyut sınırını aşıyor. Doğrudan aktarım için gizlilik modunu kapatın veya kendi barındırdığınız bir aktarma sunucusu kullanın.</string>
     <string name="error_other">Bir şeyler ters gitti.</string>
     <string name="cause_timed_out">Bağlantı artık yanıt vermiyor. Cihazlardan biri ağ bağlantısını kaybetmiş ya da uykuya geçmiş olabilir.</string>
     <string name="cause_connection_lost">Diğer cihazla bağlantı koptu.</string>

@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">Ez a kód nincs használatban: elgépelték, lejárt, vagy már felhasználták. Kérj újat a küldőtől.</string>
     <string name="error_code_expired">A kód lejárt, mielőtt bárki használta volna. Küldd el újra, hogy új kódot kapj.</string>
     <string name="error_bad_server">A szervercím érvénytelen. wss:// előtaggal kell kezdődnie.</string>
+    <string name="error_rate_limited">Túl sűrű próbálkozás; várj egy kicsit, majd próbáld újra.</string>
     <string name="error_connect">Nem sikerült kapcsolódni a másik eszközhöz. Ellenőrizd, hogy mindkét eszköz online van-e, és próbáld újra.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Egy fájlt nem sikerült beolvasni vagy menteni.</string>
     <string name="error_text_damaged">A szöveg nem érkezett meg hiánytalanul, ezért nem jelenik meg.</string>
+    <string name="error_relay_limit_exceeded">Ez az átvitel meghaladja a hosztolt továbbító méretkorlátját. Közvetlen átvitelhez kapcsold ki az adatvédelmi módot, vagy használj saját továbbítót.</string>
     <string name="error_other">Hiba történt.</string>
     <string name="cause_timed_out">A kapcsolat nem válaszol. Az egyik eszköz talán elvesztette a hálózatot vagy alvó módba lépett.</string>
     <string name="cause_connection_lost">Megszakadt a kapcsolat a másik eszközzel.</string>

@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">รหัสนี้ไม่ได้ใช้งานอยู่ อาจพิมพ์ผิด หมดอายุ หรือถูกใช้ไปแล้ว ขอรหัสใหม่จากผู้ส่ง</string>
     <string name="error_code_expired">รหัสหมดอายุก่อนที่จะมีคนใช้ ส่งอีกครั้งเพื่อรับรหัสใหม่</string>
     <string name="error_bad_server">ที่อยู่เซิร์ฟเวอร์ไม่ถูกต้อง ต้องขึ้นต้นด้วย wss://</string>
+    <string name="error_rate_limited">ลองบ่อยเกินไป รอสักครู่แล้วลองใหม่อีกครั้ง</string>
     <string name="error_connect">เชื่อมต่อกับอุปกรณ์อีกเครื่องไม่ได้ ตรวจสอบว่าอุปกรณ์ทั้งสองออนไลน์อยู่ แล้วลองอีกครั้ง</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">อ่านหรือบันทึกไฟล์ไม่ได้</string>
     <string name="error_text_damaged">ข้อความมาไม่ครบถ้วน จึงไม่แสดง</string>
+    <string name="error_relay_limit_exceeded">การถ่ายโอนนี้เกินขีดจำกัดขนาดของรีเลย์ที่โฮสต์ไว้ ปิดโหมดความเป็นส่วนตัวเพื่อถ่ายโอนโดยตรง หรือใช้รีเลย์ที่โฮสต์เอง</string>
     <string name="error_other">เกิดข้อผิดพลาด</string>
     <string name="cause_timed_out">การเชื่อมต่อหยุดตอบสนอง อุปกรณ์เครื่องหนึ่งอาจขาดการเชื่อมต่อเครือข่ายหรือเข้าสู่โหมดสลีป</string>
     <string name="cause_connection_lost">การเชื่อมต่อกับอุปกรณ์อีกเครื่องถูกตัด</string>

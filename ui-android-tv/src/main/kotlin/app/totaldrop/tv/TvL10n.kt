@@ -111,10 +111,12 @@ internal fun tvErrorMessageRes(kind: TvErrorKind): Int = when (kind) {
     TvErrorKind.CodeNotInUse -> R.string.error_code_not_in_use
     TvErrorKind.CodeExpired -> R.string.error_code_expired
     TvErrorKind.BadServer -> R.string.error_bad_server
+    TvErrorKind.RateLimited -> R.string.error_rate_limited
     TvErrorKind.Server -> R.string.error_server
     TvErrorKind.Connect -> R.string.error_connect
     TvErrorKind.InvalidOffer -> R.string.error_invalid_offer
     TvErrorKind.Storage -> R.string.error_storage
     TvErrorKind.TextDamaged -> R.string.error_text_damaged
+    TvErrorKind.RelayLimitExceeded -> R.string.error_relay_limit_exceeded
     TvErrorKind.Other -> R.string.error_other
 }

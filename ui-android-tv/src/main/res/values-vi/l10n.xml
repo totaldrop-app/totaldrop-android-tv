@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">Mã này không được sử dụng: có thể đã nhập sai, đã hết hạn hoặc đã được dùng. Hãy xin người gửi một mã mới.</string>
     <string name="error_code_expired">Mã đã hết hạn trước khi có người dùng. Hãy gửi lại để nhận mã mới.</string>
     <string name="error_bad_server">Địa chỉ máy chủ không hợp lệ. Địa chỉ phải bắt đầu bằng wss://.</string>
+    <string name="error_rate_limited">Thử quá nhiều lần liên tiếp; hãy đợi một lát rồi thử lại.</string>
     <string name="error_connect">Không thể kết nối với thiết bị kia. Hãy kiểm tra cả hai thiết bị đều đang trực tuyến rồi thử lại.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Không thể đọc hoặc lưu một tệp.</string>
     <string name="error_text_damaged">Văn bản không đến nguyên vẹn nên không được hiển thị.</string>
+    <string name="error_relay_limit_exceeded">Lần truyền này vượt quá giới hạn dung lượng của máy chủ chuyển tiếp được lưu trữ. Hãy tắt chế độ riêng tư để truyền trực tiếp hoặc dùng máy chủ chuyển tiếp tự lưu trữ.</string>
     <string name="error_other">Đã xảy ra lỗi.</string>
     <string name="cause_timed_out">Kết nối ngừng phản hồi. Một trong hai thiết bị có thể đã mất mạng hoặc chuyển sang chế độ ngủ.</string>
     <string name="cause_connection_lost">Kết nối với thiết bị kia đã bị ngắt.</string>

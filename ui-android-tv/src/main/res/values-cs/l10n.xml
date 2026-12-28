@@ -92,11 +92,13 @@
     <string name="error_code_not_in_use">Tento kód se nepoužívá: byl chybně zadán, vypršel nebo už byl použit. Požádejte odesílatele o nový.</string>
     <string name="error_code_expired">Kód vypršel dřív, než ho někdo použil. Pro nový kód odešlete soubory znovu.</string>
     <string name="error_bad_server">Adresa serveru není platná. Musí začínat wss://.</string>
+    <string name="error_rate_limited">Příliš mnoho pokusů za sebou; chvíli počkejte a zkuste to znovu.</string>
     <string name="error_connect">Nelze se připojit k druhému zařízení. Zkontrolujte, že jsou obě zařízení online, a zkuste to znovu.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Soubor nelze přečíst nebo uložit.</string>
     <string name="error_text_damaged">Text nedorazil v pořádku, proto se nezobrazí.</string>
+    <string name="error_relay_limit_exceeded">Tento přenos překračuje limit velikosti hostovaného přenašeče. Pro přímý přenos vypněte režim soukromí nebo použijte vlastní přenašeč.</string>
     <string name="error_other">Něco se pokazilo.</string>
     <string name="cause_timed_out">Spojení přestalo odpovídat. Jedno ze zařízení možná ztratilo síť nebo přešlo do režimu spánku.</string>
     <string name="cause_connection_lost">Spojení s druhým zařízením se přerušilo.</string>

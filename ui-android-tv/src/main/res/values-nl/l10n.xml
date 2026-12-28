@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">Die code is niet in gebruik: hij is verkeerd getypt, verlopen of al gebruikt. Vraag de afzender om een nieuwe.</string>
     <string name="error_code_expired">De code is verlopen voordat iemand hem gebruikte. Verstuur opnieuw voor een nieuwe code.</string>
     <string name="error_bad_server">Het serveradres is niet geldig. Het moet beginnen met wss://.</string>
+    <string name="error_rate_limited">Te vaak achter elkaar geprobeerd; wacht even en probeer het opnieuw.</string>
     <string name="error_connect">Kan geen verbinding maken met het andere apparaat. Controleer of beide apparaten online zijn en probeer het opnieuw.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Een bestand kon niet worden gelezen of opgeslagen.</string>
     <string name="error_text_damaged">De tekst is niet ongeschonden aangekomen en wordt daarom niet getoond.</string>
+    <string name="error_relay_limit_exceeded">Deze overdracht overschrijdt de groottelimiet van de gehoste relay. Schakel de privacymodus uit voor een directe overdracht of gebruik een zelfgehoste relay.</string>
     <string name="error_other">Er is iets misgegaan.</string>
     <string name="cause_timed_out">De verbinding reageert niet meer. Een van de apparaten is misschien zijn netwerk kwijt of in slaapstand gegaan.</string>
     <string name="cause_connection_lost">De verbinding met het andere apparaat is verbroken.</string>

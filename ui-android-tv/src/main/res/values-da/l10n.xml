@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">Koden er ikke i brug: den blev skrevet forkert, er udløbet eller er allerede brugt. Bed afsenderen om en ny.</string>
     <string name="error_code_expired">Koden udløb, før nogen brugte den. Send igen for at få en ny kode.</string>
     <string name="error_bad_server">Serveradressen er ikke gyldig. Den skal starte med wss://.</string>
+    <string name="error_rate_limited">For mange forsøg på kort tid; vent et øjeblik, og prøv igen.</string>
     <string name="error_connect">Kunne ikke oprette forbindelse til den anden enhed. Tjek, at begge enheder er online, og prøv igen.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">En fil kunne ikke læses eller gemmes.</string>
     <string name="error_text_damaged">Teksten kom ikke frem i god behold, så den vises ikke.</string>
+    <string name="error_relay_limit_exceeded">Denne overførsel overstiger størrelsesgrænsen for den hostede relæserver. Slå privatlivstilstand fra for en direkte overførsel, eller brug en selvhostet relæserver.</string>
     <string name="error_other">Noget gik galt.</string>
     <string name="cause_timed_out">Forbindelsen holdt op med at svare. En af enhederne har måske mistet netværket eller er gået i dvale.</string>
     <string name="cause_connection_lost">Forbindelsen til den anden enhed blev afbrudt.</string>

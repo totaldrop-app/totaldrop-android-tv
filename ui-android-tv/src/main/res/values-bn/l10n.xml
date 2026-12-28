@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">এই কোডটি ব্যবহারে নেই: এটি ভুল টাইপ হয়েছে, মেয়াদ শেষ হয়ে গেছে অথবা আগেই ব্যবহার করা হয়েছে। প্রেরকের কাছে নতুন কোড চেয়ে নিন।</string>
     <string name="error_code_expired">কেউ ব্যবহার করার আগেই কোডটির মেয়াদ শেষ হয়ে গেছে। নতুন কোড পেতে আবার পাঠান।</string>
     <string name="error_bad_server">সার্ভারের ঠিকানাটি বৈধ নয়। এটি wss:// দিয়ে শুরু হতে হবে।</string>
+    <string name="error_rate_limited">খুব ঘন ঘন চেষ্টা করা হচ্ছে; একটু অপেক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="error_connect">অন্য ডিভাইসের সঙ্গে সংযোগ করা যায়নি। দুটি ডিভাইসই অনলাইনে আছে কিনা দেখে আবার চেষ্টা করুন।</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">একটি ফাইল পড়া বা সেভ করা যায়নি।</string>
     <string name="error_text_damaged">লেখাটি সম্পূর্ণ অবস্থায় পৌঁছায়নি, তাই দেখানো হচ্ছে না।</string>
+    <string name="error_relay_limit_exceeded">এই স্থানান্তরটি হোস্টেড রিলের আকারের সীমা ছাড়িয়ে গেছে। সরাসরি স্থানান্তরের জন্য গোপনীয়তা মোড বন্ধ করুন অথবা স্ব-হোস্টেড রিলে ব্যবহার করুন।</string>
     <string name="error_other">কিছু একটা সমস্যা হয়েছে।</string>
     <string name="cause_timed_out">সংযোগ সাড়া দেওয়া বন্ধ করেছে। কোনো একটি ডিভাইস হয়তো নেটওয়ার্ক হারিয়েছে বা ঘুমিয়ে পড়েছে।</string>
     <string name="cause_connection_lost">অন্য ডিভাইসের সঙ্গে সংযোগ বিচ্ছিন্ন হয়েছে।</string>

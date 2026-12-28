@@ -98,11 +98,13 @@
     <string name="error_code_not_in_use">هذا الرمز غير مستخدم: ربما كُتب بشكل خاطئ، أو انتهت صلاحيته، أو استُخدم من قبل. اطلب رمزًا جديدًا من المرسل.</string>
     <string name="error_code_expired">انتهت صلاحية الرمز قبل أن يستخدمه أحد. أرسل مرة أخرى للحصول على رمز جديد.</string>
     <string name="error_bad_server">عنوان الخادم غير صالح. يجب أن يبدأ بـ wss://.</string>
+    <string name="error_rate_limited">محاولات متكررة جدًا؛ انتظر لحظة ثم حاول مجددًا.</string>
     <string name="error_connect">تعذر الاتصال بالجهاز الآخر. تأكد من أن الجهازين كليهما متصلان بالإنترنت، ثم أعد المحاولة.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">تعذرت قراءة ملف أو حفظه.</string>
     <string name="error_text_damaged">لم يصل النص كاملًا، لذلك لا يُعرض.</string>
+    <string name="error_relay_limit_exceeded">يتجاوز هذا النقل حد الحجم لخادم الترحيل المستضاف. أوقف وضع الخصوصية للاتصال المباشر أو استخدم خادم ترحيل مستضافًا ذاتيًا.</string>
     <string name="error_other">حدث خطأ ما.</string>
     <string name="cause_timed_out">توقف الاتصال عن الاستجابة. ربما فقد أحد الجهازين الشبكة أو دخل في وضع السكون.</string>
     <string name="cause_connection_lost">انقطع الاتصال بالجهاز الآخر.</string>

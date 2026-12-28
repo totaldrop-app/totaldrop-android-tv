@@ -4,9 +4,8 @@
 import java.util.Properties
 
 plugins {
-    id("com.android.application") version "8.9.1"
-    id("org.jetbrains.kotlin.android") version "2.1.20"
-    id("org.jetbrains.kotlin.plugin.compose") version "2.1.20"
+    id("com.android.application") version "9.5.3"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
 }
 
 // Release signing uses CI environment variables so passwords never touch disk.
@@ -32,7 +31,7 @@ val abiVersionMultipliers = mapOf(
 
 android {
     namespace = "app.totaldrop.tv"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "28.0.13004108"
 
     defaultConfig {
@@ -126,7 +125,7 @@ kotlin {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
 
     // Jetpack Compose for TV (Material 3 for TV 10-foot UI & D-Pad focus primitives)

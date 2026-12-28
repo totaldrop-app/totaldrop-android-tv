@@ -31,7 +31,6 @@ updates:
     groups:
       kotlin:
         patterns:
-          - "org.jetbrains.kotlin.android"
           - "org.jetbrains.kotlin.plugin.compose"
       androidx-lifecycle:
         patterns:
@@ -39,10 +38,6 @@ updates:
       kotlinx-coroutines:
         patterns:
           - "org.jetbrains.kotlinx:kotlinx-coroutines-*"
-    ignore:
-      # AGP 9.x requires Gradle 9.x (9.5.3 in #26 requires 9.6.0+); defer until a coordinated Gradle 9 / AGP 9 / Kotlin migration.
-      - dependency-name: "com.android.application"
-        update-types: ["version-update:semver-major"]
   # Actions are pinned to commit SHAs; Dependabot keeps SHA and version comments current.
   - package-ecosystem: github-actions
     directory: /

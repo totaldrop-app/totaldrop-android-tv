@@ -74,6 +74,31 @@
     <string name="send_text_hint">Napište nebo vložte text k odeslání</string>
     <string name="send_text_too_long">Text může mít nejvýše %1$s. Delší text pošlete jako soubor.</string>
     <string name="send_text_done">Text dorazil v pořádku.</string>
+    <string name="send_waiting_accept">Zkontrolujte slova a počkejte, až příjemce soubory přijme.</string>
+    <string name="cancel_transfer_title">Zastavit tento přenos?</string>
+    <string name="cancel_transfer_body">Druhá strana se dozví, že byl přenos zastaven.</string>
+    <string name="keep_going">Pokračovat</string>
+    <string name="draft_translation">Tento překlad se kontroluje. Pomozte ho vylepšit na GitHubu.</string>
+    <string name="more_info">Podrobnosti</string>
+    <string name="technical_detail">Technická zpráva v angličtině, kterou přiložte při hlášení problému:</string>
+    <string name="settings">Nastavení</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_about_body">TotalDrop je zdarma a má otevřený zdrojový kód, financují ho dary. Licence GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Soukromí</string>
+    <string name="settings_privacy_body">Server pro navázání spojení, zprostředkující server a STUN server Cloudflare vidí vaši IP adresu, stejně jako druhé zařízení při přímém spojení (pokud není zapnutý režim soukromí). Žádný z nich nevidí názvy souborů, jejich obsah ani klíče. Naše servery samy nevedou záznamy, ale Cloudflare, který je provozuje, uchovává vzorek požadavků s IP adresami nejméně 31 dní. Soubory jdou přímo mezi zařízeními, když to jde, jinak přes zprostředkující server; v obou případech jsou koncově šifrované.</string>
+    <string name="settings_save">Uložit</string>
+    <string name="settings_server">Server pro navázání spojení</string>
+    <string name="settings_server_help">Pomáhá dvěma zařízením se stejným kódem najít se navzájem. Nikdy nevidí vaše soubory ani klíče.</string>
+    <string name="settings_server_invalid">Musí začínat wss://</string>
+    <string name="settings_server_reset">Použít výchozí</string>
+    <string name="settings_version">Verze %1$s</string>
+    <string name="settings_words_english">Kódy a ověřovací slova jsou v každém jazyce v angličtině, aby dvě zařízení v různých jazycích zobrazovala stejná slova.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -110,4 +135,10 @@
     <string name="cause_not_found">Soubor nebo složku se nepodařilo najít. Možná byly přesunuty nebo smazány.</string>
     <string name="cause_read_only">Složka je na disku, na který nelze zapisovat.</string>
     <string name="cause_file_changed">Soubor se během odesílání změnil. Až bude uložený, pošlete ho znovu.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

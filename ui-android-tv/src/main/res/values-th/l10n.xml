@@ -62,6 +62,31 @@
     <string name="send_text_hint">พิมพ์หรือวางข้อความที่ต้องการส่ง</string>
     <string name="send_text_too_long">ข้อความมีขนาดได้สูงสุด %1$s หากยาวกว่านี้ให้ส่งเป็นไฟล์</string>
     <string name="send_text_done">ข้อความมาถึงครบถ้วน</string>
+    <string name="send_waiting_accept">ตรวจสอบคำ แล้วรอให้ผู้รับยอมรับ</string>
+    <string name="cancel_transfer_title">หยุดการโอนนี้ไหม</string>
+    <string name="cancel_transfer_body">อีกฝ่ายจะได้รับแจ้งว่าการโอนหยุดแล้ว</string>
+    <string name="keep_going">ทำต่อ</string>
+    <string name="draft_translation">คำแปลนี้อยู่ระหว่างการตรวจทาน ช่วยปรับปรุงได้ที่ GitHub</string>
+    <string name="more_info">รายละเอียด</string>
+    <string name="technical_detail">ข้อความทางเทคนิคเป็นภาษาอังกฤษ สำหรับแนบเมื่อรายงานปัญหา:</string>
+    <string name="settings">การตั้งค่า</string>
+    <string name="settings_about">เกี่ยวกับ</string>
+    <string name="settings_about_body">TotalDrop ใช้ฟรีและเป็นโอเพนซอร์ส ดำเนินงานด้วยเงินบริจาค สัญญาอนุญาต GPL-3.0-or-later</string>
+    <string name="settings_privacy">ความเป็นส่วนตัว</string>
+    <string name="settings_privacy_body">เซิร์ฟเวอร์นัดพบ เซิร์ฟเวอร์รีเลย์ และเซิร์ฟเวอร์ STUN ของ Cloudflare จะเห็นที่อยู่ IP ของคุณ และอุปกรณ์อีกเครื่องก็เห็นด้วยเมื่อเชื่อมต่อโดยตรง (เว้นแต่จะเปิดโหมดความเป็นส่วนตัว) ไม่มีฝ่ายใดเห็นชื่อไฟล์ เนื้อหา หรือคีย์ เซิร์ฟเวอร์ของเราไม่เก็บบันทึกของตัวเอง แต่ Cloudflare ซึ่งดำเนินการเซิร์ฟเวอร์เหล่านั้นเก็บตัวอย่างคำขอพร้อมที่อยู่ IP ไว้อย่างน้อย 31 วัน ไฟล์จะส่งระหว่างอุปกรณ์โดยตรงเมื่อทำได้ ไม่เช่นนั้นจะผ่านเซิร์ฟเวอร์รีเลย์ ไม่ว่าทางใดก็เข้ารหัสตั้งแต่ต้นทางถึงปลายทาง</string>
+    <string name="settings_save">บันทึก</string>
+    <string name="settings_server">เซิร์ฟเวอร์นัดพบ</string>
+    <string name="settings_server_help">ช่วยให้อุปกรณ์สองเครื่องที่ใช้รหัสเดียวกันหากันเจอ เซิร์ฟเวอร์นี้ไม่เคยเห็นไฟล์หรือคีย์ของคุณ</string>
+    <string name="settings_server_invalid">ต้องขึ้นต้นด้วย wss://</string>
+    <string name="settings_server_reset">ใช้ค่าเริ่มต้น</string>
+    <string name="settings_version">เวอร์ชัน %1$s</string>
+    <string name="settings_words_english">รหัสและคำยืนยันเป็นภาษาอังกฤษในทุกภาษา เพื่อให้อุปกรณ์สองเครื่องที่ใช้ภาษาต่างกันแสดงคำเดียวกัน</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -98,4 +123,10 @@
     <string name="cause_not_found">ไม่พบไฟล์หรือโฟลเดอร์ อาจถูกย้ายหรือลบไปแล้ว</string>
     <string name="cause_read_only">โฟลเดอร์อยู่บนดิสก์ที่เขียนไม่ได้</string>
     <string name="cause_file_changed">ไฟล์เปลี่ยนไประหว่างที่กำลังส่ง โปรดส่งใหม่หลังบันทึกแล้ว</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

@@ -64,6 +64,31 @@
     <string name="send_text_hint">Írd be vagy illeszd be a küldendő szöveget</string>
     <string name="send_text_too_long">Egy szöveg legfeljebb %1$s lehet. A hosszabbat fájlként küldd.</string>
     <string name="send_text_done">A szöveg hiánytalanul megérkezett.</string>
+    <string name="send_waiting_accept">Ellenőrizd a szavakat, aztán várd meg, hogy a címzett elfogadja.</string>
+    <string name="cancel_transfer_title">Leállítod az átvitelt?</string>
+    <string name="cancel_transfer_body">A másik fél értesítést kap, hogy az átvitel leállt.</string>
+    <string name="keep_going">Folytatás</string>
+    <string name="draft_translation">Ez a fordítás ellenőrzés alatt áll. Segíts javítani a GitHubon.</string>
+    <string name="more_info">Részletek</string>
+    <string name="technical_detail">Angol nyelvű technikai üzenet, amelyet hibabejelentéshez csatolhat:</string>
+    <string name="settings">Beállítások</string>
+    <string name="settings_about">Névjegy</string>
+    <string name="settings_about_body">A TotalDrop ingyenes és nyílt forráskódú, adományokból működik. Licenc: GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Adatvédelem</string>
+    <string name="settings_privacy_body">A találkozási szerver, a továbbító szerver és a Cloudflare STUN-szervere látja az IP-címedet, és közvetlen kapcsolatnál a másik eszköz is (hacsak nincs bekapcsolva az adatvédelmi mód). Egyikük sem látja a fájlneveket, a tartalmat vagy a kulcsokat. A szervereink maguk nem naplóznak, de az őket üzemeltető Cloudflare legalább 31 napig megőrzi a kérések egy mintáját az IP-címekkel együtt. A fájlok, ha lehet, közvetlenül mennek az eszközök között, ha nem, a továbbító szerveren át; végpontok közötti titkosítással mindkét esetben.</string>
+    <string name="settings_save">Mentés</string>
+    <string name="settings_server">Találkozási szerver</string>
+    <string name="settings_server_help">Segít, hogy két, azonos kódot használó eszköz megtalálja egymást. A fájljaidat és a kulcsaidat soha nem látja.</string>
+    <string name="settings_server_invalid">wss:// előtaggal kell kezdődnie</string>
+    <string name="settings_server_reset">Alapértelmezett használata</string>
+    <string name="settings_version">Verzió: %1$s</string>
+    <string name="settings_words_english">A kódok és az ellenőrző szavak minden nyelven angolul jelennek meg, hogy a különböző nyelvű eszközök ugyanazokat a szavakat mutassák.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">Egy fájl vagy mappa nem található. Lehet, hogy áthelyezték vagy törölték.</string>
     <string name="cause_read_only">A mappa olyan lemezen van, amelyre nem lehet írni.</string>
     <string name="cause_file_changed">Egy fájl megváltozott küldés közben. Küldje el újra, ha már mentve van.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

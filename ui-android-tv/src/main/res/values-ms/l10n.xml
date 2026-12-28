@@ -62,6 +62,31 @@
     <string name="send_text_hint">Taip atau tampal teks yang hendak dihantar</string>
     <string name="send_text_too_long">Teks boleh sebesar %1$s sahaja. Hantar teks yang lebih panjang sebagai fail.</string>
     <string name="send_text_done">Teks tiba dengan lengkap.</string>
+    <string name="send_waiting_accept">Semak perkataan, kemudian tunggu penerima menerimanya.</string>
+    <string name="cancel_transfer_title">Hentikan pemindahan ini?</string>
+    <string name="cancel_transfer_body">Pihak satu lagi akan dimaklumkan bahawa pemindahan telah dihentikan.</string>
+    <string name="keep_going">Teruskan</string>
+    <string name="draft_translation">Terjemahan ini sedang disemak. Bantu memperbaikinya di GitHub.</string>
+    <string name="more_info">Butiran</string>
+    <string name="technical_detail">Mesej teknikal dalam bahasa Inggeris, untuk disertakan semasa melaporkan masalah:</string>
+    <string name="settings">Tetapan</string>
+    <string name="settings_about">Perihal</string>
+    <string name="settings_about_body">TotalDrop percuma dan sumber terbuka, dibiayai oleh derma. Berlesen GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Privasi</string>
+    <string name="settings_privacy_body">Pelayan pertemuan, pelayan geganti dan pelayan STUN Cloudflare melihat alamat IP anda, begitu juga peranti lain apabila anda bersambung secara terus (kecuali mod privasi dihidupkan). Tiada satu pun daripadanya melihat nama fail, kandungan atau kunci. Pelayan kami tidak menyimpan log sendiri, tetapi Cloudflare, yang mengendalikannya, menyimpan sampel permintaan bersama alamat IP selama sekurang-kurangnya 31 hari. Fail bergerak terus antara peranti apabila boleh, jika tidak melalui pelayan geganti; kedua-duanya tetap disulitkan hujung ke hujung.</string>
+    <string name="settings_save">Simpan</string>
+    <string name="settings_server">Pelayan pertemuan</string>
+    <string name="settings_server_help">Membantu dua peranti dengan kod yang sama mencari satu sama lain. Ia tidak pernah melihat fail atau kunci anda.</string>
+    <string name="settings_server_invalid">Mesti bermula dengan wss://</string>
+    <string name="settings_server_reset">Guna lalai</string>
+    <string name="settings_version">Versi %1$s</string>
+    <string name="settings_words_english">Kod dan perkataan pengesahan sentiasa dalam bahasa Inggeris, supaya dua peranti dalam bahasa berbeza menunjukkan perkataan yang sama.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -98,4 +123,10 @@
     <string name="cause_not_found">Fail atau folder tidak ditemui. Ia mungkin telah dialihkan atau dipadam.</string>
     <string name="cause_read_only">Folder berada pada cakera yang tidak boleh ditulis.</string>
     <string name="cause_file_changed">Satu fail berubah semasa dihantar. Hantar semula selepas fail disimpan.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

@@ -3,6 +3,7 @@
 
 package app.totaldrop.tv
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -29,6 +29,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,10 +42,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -61,6 +66,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -71,19 +77,33 @@ private enum class TvReceiveStage {
     Connecting,
     Offered,
     Declining,
+    Declined,
     Transferring,
     Done,
     Failed,
 }
 
 /**
+ * Pure helper keeping Back-guard rules testable on the JVM without Compose.
+ */
+internal fun tvReceiveNeedsExitConfirm(
+    isConnecting: Boolean,
+    isOffered: Boolean,
+    isTransferring: Boolean,
+    isDoneWithUnsavedText: Boolean,
+): Boolean = isConnecting || isOffered || isTransferring || isDoneWithUnsavedText
+
+/**
  * 10-foot Android TV / Google TV Receive screen:
  * - Oversized 2-word (and optional 3-word strong) transfer code slot display (`7 - harbor - rocket`).
  * - Full D-Pad directional focus traversal across remote number buttons, keyboard text box,
  *   and Connect / Clear controls.
- * - Strict CPace 4-word verification display and `revealControls` BiDi filename protection before
- *   saving anything to TV storage.
- * - Floor-rounded regional progress indicator (#483) with matching TalkBack `stateDescription`.
+ * - Strict CPace 4-word verification display kept visible across `Offered` and `Transferring`,
+ *   with `revealControls` BiDi protection and `firstStrongDirection` per filename.
+ * - `BackHandler` + Stop confirmation dialog during active receive, pending offer (auto-declining
+ *   on confirm), or unsaved received text (#21).
+ * - English-fallback LTR + TalkBack `LocaleSpan(en)` for `status.json` critical keys (#509, #674).
+ * - Floor-rounded regional progress indicator (#483) with localized TalkBack `stateDescription`.
  */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -97,6 +117,7 @@ fun TvReceiveScreen(
     onCanAcceptLinkChanged: (Boolean) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     var stage by remember { mutableStateOf(TvReceiveStage.Entering) }
     var rawCodeInput by remember { mutableStateOf("") }
@@ -104,18 +125,31 @@ fun TvReceiveScreen(
     var activeStopper by remember { mutableStateOf<TvStopperHandle?>(null) }
     var activeJob by remember { mutableStateOf<Job?>(null) }
     var offer by remember { mutableStateOf<TvIncomingOffer?>(null) }
+    var activeWords by remember { mutableStateOf<List<String>>(emptyList()) }
+    var declinedWasText by remember { mutableStateOf(false) }
     var bytesDone by remember { mutableLongStateOf(0L) }
     var bytesTotal by remember { mutableLongStateOf(0L) }
     var summary by remember { mutableStateOf<TvTransferSummary?>(null) }
     var failure by remember { mutableStateOf<TvTransferError?>(null) }
+    var showTechnicalDetail by remember { mutableStateOf(false) }
+    var showStopConfirm by remember { mutableStateOf(false) }
 
     val connectButtonFocus = remember { FocusRequester() }
     val declineButtonFocus = remember { FocusRequester() }
+    val keepGoingFocus = remember { FocusRequester() }
+
+    val needsExitConfirm = tvReceiveNeedsExitConfirm(
+        isConnecting = stage == TvReceiveStage.Connecting,
+        isOffered = stage == TvReceiveStage.Offered,
+        isTransferring = stage == TvReceiveStage.Transferring,
+        isDoneWithUnsavedText = stage == TvReceiveStage.Done && summary?.text != null,
+    )
 
     // Report whether incoming App Links (#445, T19) may safely replace the input box:
     // never during active connection/transfer, pending offer, or when showing received text.
     val canAcceptLink = stage == TvReceiveStage.Entering ||
         stage == TvReceiveStage.Failed ||
+        stage == TvReceiveStage.Declined ||
         (stage == TvReceiveStage.Done && summary?.text == null)
 
     LaunchedEffect(canAcceptLink) {
@@ -129,7 +163,9 @@ fun TvReceiveScreen(
             stage = TvReceiveStage.Entering
             summary = null
             failure = null
-            rawCodeInput = code
+            activeWords = emptyList()
+            showTechnicalDetail = false
+            rawCodeInput = code.take(MAX_RECEIVE_CODE_INPUT_LENGTH)
             invalidCodeWarning = code.isEmpty()
         }
     }
@@ -161,14 +197,59 @@ fun TvReceiveScreen(
         }
     }
 
-    fun resetToEntering() {
+    fun resetToEntering(clearCode: Boolean = false) {
         stopActiveReceive()
+        showStopConfirm = false
+        if (clearCode) {
+            rawCodeInput = ""
+        }
         summary = null
         failure = null
+        activeWords = emptyList()
+        showTechnicalDetail = false
         bytesDone = 0L
         bytesTotal = 0L
         invalidCodeWarning = false
         stage = TvReceiveStage.Entering
+    }
+
+    fun beginDecline(incoming: TvIncomingOffer) {
+        showStopConfirm = false
+        declinedWasText = incoming.isText
+        // Transition out of Offered before clearing offer so LaunchedEffect
+        // never requests focus on a detached Decline button FocusRequester.
+        stage = TvReceiveStage.Declining
+        offer = null
+        activeWords = emptyList()
+        val stopper = activeStopper
+        activeStopper = null
+        val declineJob = scope.launch {
+            try {
+                bridge.declineOffer(incoming)
+            } finally {
+                withContext(NonCancellable) {
+                    bridge.disposeOffer(incoming)
+                    stopper?.close()
+                }
+            }
+            if (isActive) {
+                stage = TvReceiveStage.Declined
+            }
+        }
+        declineJob.invokeOnCompletion {
+            bridge.disposeOffer(incoming)
+            stopper?.close()
+        }
+        activeJob = declineJob
+    }
+
+    BackHandler(enabled = needsExitConfirm || stage == TvReceiveStage.Declining) {
+        if (stage == TvReceiveStage.Declining) return@BackHandler
+        if (showStopConfirm) {
+            showStopConfirm = false
+        } else {
+            showStopConfirm = true
+        }
     }
 
     fun startConnect() {
@@ -180,6 +261,9 @@ fun TvReceiveScreen(
         invalidCodeWarning = false
         rawCodeInput = normalized
         stopActiveReceive()
+        showStopConfirm = false
+        showTechnicalDetail = false
+        activeWords = emptyList()
         val stopper = bridge.newStopper()
         activeStopper = stopper
         stage = TvReceiveStage.Connecting
@@ -196,6 +280,7 @@ fun TvReceiveScreen(
                     onSuccess = { incoming ->
                         if (isActive && activeStopper === stopper) {
                             offer = incoming
+                            activeWords = incoming.words
                             stage = TvReceiveStage.Offered
                             handedOff.set(true)
                         } else {
@@ -229,459 +314,656 @@ fun TvReceiveScreen(
         activeJob = connectJob
     }
 
-    Row(
-        modifier = Modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(32.dp),
-    ) {
-        // Primary 10-foot interactive pane
-        Column(
-            modifier = Modifier
-                .weight(0.66f)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(32.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+    Box(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(32.dp),
         ) {
-            when (stage) {
-                TvReceiveStage.Entering -> {
-                    Text(
-                        text = stringResource(R.string.receive_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        text = stringResource(R.string.receive_code_help),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    // Oversized 10-foot segmented preview pills (Number - Word 1 - Word 2 [+ Word 3])
-                    OversizedCodeSlots(rawInput = bridge.revealControls(rawCodeInput))
-
-                    // Remote-friendly text field with visible focus border
-                    var textFocused by remember { mutableStateOf(false) }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .border(
-                                width = if (textFocused) 3.dp else 1.dp,
-                                color = if (textFocused) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                            )
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .padding(horizontal = 24.dp, vertical = 18.dp)
-                            .onFocusChanged { textFocused = it.isFocused },
-                    ) {
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            if (rawCodeInput.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.receive_code_hint),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            BasicTextField(
-                                value = rawCodeInput,
-                                onValueChange = {
-                                    rawCodeInput = it
-                                    invalidCodeWarning = false
-                                },
-                                singleLine = true,
-                                textStyle = MaterialTheme.typography.titleLarge.copy(
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                ),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                keyboardOptions = KeyboardOptions(
-                                    capitalization = KeyboardCapitalization.None,
-                                    autoCorrectEnabled = false,
-                                    imeAction = ImeAction.Go,
-                                ),
-                                keyboardActions = KeyboardActions(onGo = { startConnect() }),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
-
-                    // D-Pad quick digit & separator bar so users with basic 5-way remotes can start fast
-                    Text(
-                        text = "D-Pad Quick Prefix Digits",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        (1..9).forEach { digit ->
-                            OutlinedButton(
-                                onClick = {
-                                    rawCodeInput = if (rawCodeInput.isEmpty()) {
-                                        "$digit-"
-                                    } else {
-                                        "$rawCodeInput$digit"
-                                    }
-                                    invalidCodeWarning = false
-                                },
-                            ) {
-                                Text(text = "$digit")
-                            }
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                if (rawCodeInput.isNotEmpty() && !rawCodeInput.endsWith("-")) {
-                                    rawCodeInput = "$rawCodeInput-"
-                                }
-                            },
-                        ) {
-                            Text(text = "Hyphen (-)")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                if (rawCodeInput.isNotEmpty()) {
-                                    rawCodeInput = rawCodeInput.dropLast(1)
-                                }
-                            },
-                        ) {
-                            Text(text = "Backspace")
-                        }
-                    }
-
-                    if (invalidCodeWarning) {
+            // Primary 10-foot interactive pane
+            Column(
+                modifier = Modifier
+                    .weight(0.66f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(32.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                when (stage) {
+                    TvReceiveStage.Entering -> {
                         Text(
-                            text = stringResource(R.string.receive_code_invalid),
+                            text = stringResource(R.string.receive_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Text(
+                            text = stringResource(R.string.receive_code_help),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Button(
-                            onClick = ::startConnect,
-                            modifier = Modifier.focusRequester(connectButtonFocus),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.receive_connect),
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                            )
-                        }
-                        if (rawCodeInput.isNotEmpty()) {
-                            OutlinedButton(
-                                onClick = {
-                                    rawCodeInput = ""
-                                    invalidCodeWarning = false
-                                },
-                            ) {
-                                Text(text = "Clear")
-                            }
-                        }
-                    }
-                }
-
-                TvReceiveStage.Connecting -> {
-                    Text(
-                        text = "${stringResource(R.string.receive_connecting)} (${isolateLtrCode(bridge.revealControls(rawCodeInput))})",
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        text = "Negotiating end-to-end encrypted CPace + ML-KEM-768 session.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedButton(onClick = ::resetToEntering) {
-                        Text(text = stringResource(R.string.stop))
-                    }
-                }
-
-                TvReceiveStage.Offered -> {
-                    val incoming = offer
-                    if (incoming != null) {
-                        LaunchedEffect(incoming.handle) {
-                            // Focus Decline first on TV so an accidental double-tap on OK never auto-saves.
-                            // Strictly launched only while incoming != null and the Decline button is composed.
-                            declineButtonFocus.requestFocus()
-                        }
-                        Text(
-                            text = stringResource(
-                                if (incoming.isText) R.string.receive_offer_text else R.string.receive_offer,
-                            ),
-                            style = MaterialTheme.typography.headlineMedium,
-                        )
-                        VerificationWordsBanner(words = incoming.words)
-
-                        val offerSummary = if (incoming.isText) {
-                            "${stringResource(R.string.receive_offer_text_note)} (${formatSiBytes(incoming.totalBytes)})"
-                        } else {
-                            val base = pluralStringResource(
-                                R.plurals.receive_offer_summary,
-                                tvPluralQuantity(incoming.files),
-                                incoming.files,
-                                formatSiBytes(incoming.totalBytes),
-                            )
-                            if (incoming.folders > 0L) "$base · ${incoming.folders} folder(s)" else base
-                        }
-                        Text(
-                            text = offerSummary,
-                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
 
-                        // Reveal BiDi/control characters on every offered filename before display.
-                        incoming.names.take(6).forEach { rawName ->
-                            Text(
-                                text = "• ${bridge.revealControls(rawName)}",
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        }
-                        if (incoming.names.size > 6) {
-                            Text(
-                                text = stringResource(R.string.receive_and_more, incoming.names.size - 6),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        // Oversized 10-foot segmented preview pills (Number - Word 1 - Word 2 [+ Word 3])
+                        OversizedCodeSlots(rawInput = bridge.revealControls(rawCodeInput))
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                            Button(
-                                onClick = {
-                                    // Transfer ownership of offer and stopper to the accept coroutine.
-                                    offer = null
-                                    val stopper = activeStopper ?: bridge.newStopper().also { activeStopper = it }
-                                    stage = TvReceiveStage.Transferring
-                                    bytesDone = 0L
-                                    bytesTotal = incoming.totalBytes
-                                    val acceptJob = scope.launch {
-                                        try {
-                                            val flow = if (incoming.isText) {
-                                                bridge.acceptText(incoming, stopper)
-                                            } else {
-                                                bridge.acceptOffer(incoming, downloadsDirectory.absolutePath, stopper)
-                                            }
-                                            flow.collect { ev ->
-                                                if (activeStopper !== stopper) return@collect
-                                                when (ev.kind) {
-                                                    TvEventKind.Progress -> {
-                                                        bytesDone = ev.done
-                                                        bytesTotal = ev.total
-                                                    }
-                                                    TvEventKind.Finished -> {
-                                                        summary = ev.summary
-                                                        stage = TvReceiveStage.Done
-                                                    }
-                                                    TvEventKind.Failed -> {
-                                                        failure = ev.error
-                                                        stage = TvReceiveStage.Failed
-                                                    }
-                                                    else -> Unit
-                                                }
-                                            }
-                                        } finally {
-                                            withContext(NonCancellable) {
-                                                bridge.disposeOffer(incoming)
-                                                stopper.close()
-                                                if (activeStopper === stopper) {
-                                                    activeStopper = null
-                                                }
-                                            }
-                                        }
-                                    }
-                                    // Dispose on settle outside the launched block so handles are released
-                                    // even if cancellation lands before the coroutine starts executing.
-                                    acceptJob.invokeOnCompletion {
-                                        bridge.disposeOffer(incoming)
-                                        stopper.close()
-                                    }
-                                    activeJob = acceptJob
-                                },
-                            ) {
-                                Text(
-                                    text = if (incoming.isText) "Show Text" else "Accept & Save",
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                                )
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    // Transition out of Offered before clearing offer so LaunchedEffect
-                                    // never requests focus on a detached Decline button FocusRequester.
-                                    stage = TvReceiveStage.Declining
-                                    offer = null
-                                    val stopper = activeStopper
-                                    activeStopper = null
-                                    val declineJob = scope.launch {
-                                        try {
-                                            bridge.declineOffer(incoming)
-                                        } finally {
-                                            withContext(NonCancellable) {
-                                                bridge.disposeOffer(incoming)
-                                                stopper?.close()
-                                            }
-                                        }
-                                        resetToEntering()
-                                    }
-                                    declineJob.invokeOnCompletion {
-                                        bridge.disposeOffer(incoming)
-                                        stopper?.close()
-                                    }
-                                    activeJob = declineJob
-                                },
-                                modifier = Modifier.focusRequester(declineButtonFocus),
-                            ) {
-                                Text(text = stringResource(R.string.receive_decline))
-                            }
-                        }
-                    }
-                }
-
-                TvReceiveStage.Declining -> {
-                    Text(
-                        text = "Declining Offer...",
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        text = "Notifying the sender and closing the encrypted session.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                TvReceiveStage.Transferring -> {
-                    Text(
-                        text = stringResource(R.string.receive_receiving),
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    TvTransferProgressBar(done = bytesDone, total = bytesTotal)
-                    OutlinedButton(onClick = ::resetToEntering) {
-                        Text(text = stringResource(R.string.stop))
-                    }
-                }
-
-                TvReceiveStage.Done -> {
-                    val result = summary
-                    val failedCount = if (result?.text == null) result?.filesFailed ?: 0L else 0L
-                    if (failedCount > 0L) {
-                        Text(
-                            text = tvSendSomeFailedText(failedCount),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(
-                                if (result?.text != null) R.string.receive_text_done else R.string.receive_done,
-                            ),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    if (result?.text != null) {
-                        val safeText = remember(result.text) { bridge.shownText(result.text) }
+                        // Remote-friendly text field with visible focus border
+                        var textFocused by remember { mutableStateOf(false) }
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
+                                .border(
+                                    width = if (textFocused) 3.dp else 1.dp,
+                                    color = if (textFocused) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    shape = RoundedCornerShape(16.dp),
+                                )
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .padding(20.dp),
+                                .padding(horizontal = 24.dp, vertical = 18.dp)
+                                .onFocusChanged { textFocused = it.isFocused },
                         ) {
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                if (rawCodeInput.isEmpty()) {
+                                    Text(
+                                        text = stringResource(R.string.receive_code_hint),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                BasicTextField(
+                                    value = rawCodeInput,
+                                    onValueChange = { updated ->
+                                        rawCodeInput = updated.take(MAX_RECEIVE_CODE_INPUT_LENGTH)
+                                        invalidCodeWarning = false
+                                    },
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.titleLarge.copy(
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    ),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    keyboardOptions = KeyboardOptions(
+                                        capitalization = KeyboardCapitalization.None,
+                                        autoCorrectEnabled = false,
+                                        imeAction = ImeAction.Go,
+                                    ),
+                                    keyboardActions = KeyboardActions(onGo = { startConnect() }),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+
+                        // D-Pad quick digit & separator bar so users with basic 5-way remotes can start fast
+                        Text(
+                            text = stringResource(R.string.tv_receive_quick_digits),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            (1..9).forEach { digit ->
+                                OutlinedButton(
+                                    onClick = {
+                                        if (rawCodeInput.length < MAX_RECEIVE_CODE_INPUT_LENGTH) {
+                                            rawCodeInput = (
+                                                if (rawCodeInput.isEmpty()) {
+                                                    "$digit-"
+                                                } else {
+                                                    "$rawCodeInput$digit"
+                                                }
+                                                ).take(MAX_RECEIVE_CODE_INPUT_LENGTH)
+                                            invalidCodeWarning = false
+                                        }
+                                    },
+                                ) {
+                                    Text(text = "$digit")
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    if (
+                                        rawCodeInput.isNotEmpty() &&
+                                        !rawCodeInput.endsWith("-") &&
+                                        rawCodeInput.length < MAX_RECEIVE_CODE_INPUT_LENGTH
+                                    ) {
+                                        rawCodeInput = "$rawCodeInput-"
+                                    }
+                                },
+                            ) {
+                                Text(text = stringResource(R.string.tv_receive_hyphen))
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    if (rawCodeInput.isNotEmpty()) {
+                                        rawCodeInput = rawCodeInput.dropLast(1)
+                                    }
+                                },
+                            ) {
+                                Text(text = stringResource(R.string.tv_receive_backspace))
+                            }
+                        }
+
+                        if (invalidCodeWarning) {
                             Text(
-                                text = safeText.text,
+                                text = stringResource(R.string.receive_code_invalid),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Button(
+                                onClick = ::startConnect,
+                                modifier = Modifier.focusRequester(connectButtonFocus),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.receive_connect),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                )
+                            }
+                            if (rawCodeInput.isNotEmpty()) {
+                                OutlinedButton(
+                                    onClick = {
+                                        rawCodeInput = ""
+                                        invalidCodeWarning = false
+                                    },
+                                ) {
+                                    Text(text = stringResource(R.string.tv_receive_clear))
+                                }
+                            }
+                        }
+                    }
+
+                    TvReceiveStage.Connecting -> {
+                        val shownCode = isolateLtrCode(bridge.revealControls(rawCodeInput))
+                        Text(
+                            text = "${stringResource(R.string.receive_connecting)} ($shownCode)",
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                        )
+                        Text(
+                            text = stringResource(R.string.tv_receive_connecting_body),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton(onClick = { resetToEntering(clearCode = false) }) {
+                            Text(text = stringResource(R.string.stop))
+                        }
+                    }
+
+                    TvReceiveStage.Offered -> {
+                        val incoming = offer
+                        if (incoming != null) {
+                            LaunchedEffect(incoming.handle) {
+                                // Focus Decline first on TV so an accidental double-tap on OK never auto-saves.
+                                // Strictly launched only while incoming != null and the Decline button is composed.
+                                declineButtonFocus.requestFocus()
+                            }
+                            val acceptLabel = if (incoming.isText) {
+                                TvCriticalText(stringResource(R.string.tv_receive_show_text), false)
+                            } else {
+                                tvCriticalString(R.string.receive_accept, R.bool.fallback_receive_accept)
+                            }
+                            val declineLabel = tvCriticalString(
+                                R.string.receive_decline,
+                                R.bool.fallback_receive_decline,
+                            )
+
+                            Text(
+                                text = stringResource(
+                                    if (incoming.isText) R.string.receive_offer_text else R.string.receive_offer,
+                                ),
+                                style = MaterialTheme.typography.headlineMedium,
+                                modifier = Modifier.semantics {
+                                    heading()
+                                    liveRegion = LiveRegionMode.Assertive
+                                },
+                            )
+                            VerificationWordsBanner(words = activeWords)
+
+                            val offerSummary = if (incoming.isText) {
+                                "${stringResource(R.string.receive_offer_text_note)} (${isolateLtrCode(tvFormatBytes(incoming.totalBytes))})"
+                            } else {
+                                val base = pluralStringResource(
+                                    R.plurals.receive_offer_summary,
+                                    tvPluralQuantity(incoming.files),
+                                    incoming.files,
+                                    isolateLtrCode(tvFormatBytes(incoming.totalBytes)),
+                                )
+                                if (incoming.folders > 0L) {
+                                    val folderPart = pluralStringResource(
+                                        R.plurals.tv_receive_folders,
+                                        tvPluralQuantity(incoming.folders),
+                                        incoming.folders,
+                                    )
+                                    "$base · $folderPart"
+                                } else {
+                                    base
+                                }
+                            }
+                            Text(
+                                text = offerSummary,
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+
+                            // Reveal BiDi/control characters and isolate base direction per filename.
+                            incoming.names.take(6).forEach { rawName ->
+                                val safeName = bridge.revealControls(rawName)
+                                val nameDir = firstStrongDirection(safeName).toLayoutDirection()
+                                CompositionLocalProvider(LocalLayoutDirection provides nameDir) {
+                                    Text(
+                                        text = "• $safeName",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                }
+                            }
+                            if (incoming.names.size > 6) {
+                                Text(
+                                    text = stringResource(R.string.receive_and_more, incoming.names.size - 6),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+
+                            // Decline (outlined, initially focused) precedes Accept (filled).
+                            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                                OutlinedButton(
+                                    onClick = { beginDecline(incoming) },
+                                    modifier = Modifier.focusRequester(declineButtonFocus),
+                                ) {
+                                    TvSafeText(
+                                        text = declineLabel.text,
+                                        isEnglishFallback = declineLabel.isEnglishFallback,
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                }
+                                Button(
+                                    onClick = {
+                                        // Transfer ownership of offer and stopper to the accept coroutine.
+                                        // Keep activeWords visible across Transferring.
+                                        offer = null
+                                        val stopper = activeStopper ?: bridge.newStopper().also { activeStopper = it }
+                                        stage = TvReceiveStage.Transferring
+                                        bytesDone = 0L
+                                        bytesTotal = incoming.totalBytes
+                                        val acceptJob = scope.launch {
+                                            try {
+                                                val flow = if (incoming.isText) {
+                                                    bridge.acceptText(incoming, stopper)
+                                                } else {
+                                                    bridge.acceptOffer(incoming, downloadsDirectory.absolutePath, stopper)
+                                                }
+                                                flow.collect { ev ->
+                                                    if (activeStopper !== stopper) return@collect
+                                                    when (ev.kind) {
+                                                        TvEventKind.Progress -> {
+                                                            bytesDone = ev.done
+                                                            bytesTotal = ev.total
+                                                        }
+                                                        TvEventKind.Finished -> {
+                                                            summary = ev.summary
+                                                            if (!incoming.isText) {
+                                                                DownloadsStorage.scanSaved(context, ev.summary?.saved)
+                                                            }
+                                                            stage = TvReceiveStage.Done
+                                                        }
+                                                        TvEventKind.Failed -> {
+                                                            failure = ev.error
+                                                            stage = TvReceiveStage.Failed
+                                                        }
+                                                        else -> Unit
+                                                    }
+                                                }
+                                            } finally {
+                                                withContext(NonCancellable) {
+                                                    bridge.disposeOffer(incoming)
+                                                    stopper.close()
+                                                    if (activeStopper === stopper) {
+                                                        activeStopper = null
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        // Dispose on settle outside the launched block so handles are released
+                                        // even if cancellation lands before the coroutine starts executing.
+                                        acceptJob.invokeOnCompletion {
+                                            bridge.disposeOffer(incoming)
+                                            stopper.close()
+                                        }
+                                        activeJob = acceptJob
+                                    },
+                                ) {
+                                    TvSafeText(
+                                        text = acceptLabel.text,
+                                        isEnglishFallback = acceptLabel.isEnglishFallback,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    TvReceiveStage.Declining -> {
+                        Text(
+                            text = stringResource(R.string.tv_receive_declining_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                        )
+                        Text(
+                            text = stringResource(R.string.tv_receive_declining_body),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    TvReceiveStage.Declined -> {
+                        Text(
+                            text = stringResource(
+                                if (declinedWasText) R.string.receive_text_declined else R.string.receive_declined,
+                            ),
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                        )
+                        Button(onClick = { resetToEntering(clearCode = true) }) {
+                            Text(text = stringResource(R.string.done))
+                        }
+                    }
+
+                    TvReceiveStage.Transferring -> {
+                        Text(
+                            text = stringResource(R.string.receive_receiving),
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                        )
+                        VerificationWordsBanner(words = activeWords)
+                        TvTransferProgressBar(done = bytesDone, total = bytesTotal)
+                        OutlinedButton(onClick = { showStopConfirm = true }) {
+                            Text(text = stringResource(R.string.stop))
+                        }
+                    }
+
+                    TvReceiveStage.Done -> {
+                        val result = summary
+                        val failedCount = if (result?.text == null) result?.filesFailed ?: 0L else 0L
+                        if (failedCount > 0L) {
+                            Text(
+                                text = tvSendSomeFailedText(failedCount),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics {
+                                    heading()
+                                    liveRegion = LiveRegionMode.Assertive
+                                },
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(
+                                    if (result?.text != null) R.string.receive_text_done else R.string.receive_done,
+                                ),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.semantics {
+                                    heading()
+                                    liveRegion = LiveRegionMode.Polite
+                                },
+                            )
+                        }
+                        if (result?.text != null) {
+                            val safeText = remember(result.text) { bridge.shownText(result.text) }
+                            val textDir = firstStrongDirection(safeText.text).toLayoutDirection()
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                                    .padding(20.dp),
+                            ) {
+                                CompositionLocalProvider(LocalLayoutDirection provides textDir) {
+                                    Text(
+                                        text = safeText.text,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                }
+                            }
+                            if (safeText.hidden) {
+                                // TV receive screen is display-only (no copy action); avoid misleading copy instructions.
+                                Text(
+                                    text = stringResource(R.string.tv_receive_text_hidden),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (safeText.short) {
+                                Text(
+                                    text = stringResource(R.string.tv_receive_text_shortened),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        } else if (result != null && (failedCount == 0L || result.filesOk > 0L)) {
+                            val doneSummary = pluralStringResource(
+                                R.plurals.receive_offer_summary,
+                                tvPluralQuantity(result.filesOk),
+                                result.filesOk,
+                                isolateLtrCode(tvFormatBytes(result.bytes)),
+                            )
+                            val shortenedDir = tvShortenSavedPath(
+                                bridge.revealControls(downloadsDirectory.absolutePath),
+                            )
+                            val savedTo = stringResource(
+                                R.string.receive_save_to,
+                                isolateLtrCode(shortenedDir),
+                            )
+                            Text(
+                                text = "$doneSummary · $savedTo",
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            if (result.saved.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.tv_receive_saved_files),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                result.saved.take(6).forEach { rawSaved ->
+                                    val safeSaved = tvShortenSavedPath(bridge.revealControls(rawSaved))
+                                    val dir = firstStrongDirection(safeSaved).toLayoutDirection()
+                                    CompositionLocalProvider(LocalLayoutDirection provides dir) {
+                                        Text(
+                                            text = "• $safeSaved",
+                                            style = MaterialTheme.typography.bodyLarge,
+                                        )
+                                    }
+                                }
+                                if (result.saved.size > 6) {
+                                    Text(
+                                        text = stringResource(R.string.receive_and_more, result.saved.size - 6),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                        Button(onClick = { resetToEntering(clearCode = true) }) {
+                            Text(text = stringResource(R.string.done))
+                        }
+                    }
+
+                    TvReceiveStage.Failed -> {
+                        val errorKind = failure?.kind ?: TvErrorKind.Other
+                        val fallbackBoolRes = tvErrorFallbackBoolRes(errorKind)
+                        val headline = if (fallbackBoolRes != null) {
+                            tvCriticalString(tvErrorMessageRes(errorKind), fallbackBoolRes)
+                        } else {
+                            TvCriticalText(stringResource(tvErrorMessageRes(errorKind)), false)
+                        }
+                        val causeRes = failure?.errorCause?.let(::tvErrorCauseRes)
+                        val detail = bridge.revealControls(failure?.detail.orEmpty())
+
+                        TvSafeText(
+                            text = headline.text,
+                            isEnglishFallback = headline.isEnglishFallback,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Assertive
+                            },
+                        )
+                        if (causeRes != null) {
+                            Text(
+                                text = stringResource(causeRes),
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
-                        if (safeText.hidden) {
-                            // TV receive screen is display-only (no copy action); avoid misleading copy instructions.
-                            Text(
-                                text = "Note: hidden control or direction characters were revealed as <U+XXXX>.",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        if (detail.isNotBlank()) {
+                            OutlinedButton(onClick = { showTechnicalDetail = !showTechnicalDetail }) {
+                                Text(
+                                    text = stringResource(
+                                        if (showTechnicalDetail) R.string.tv_hide_details else R.string.more_info,
+                                    ),
+                                )
+                            }
+                            if (showTechnicalDetail) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.technical_detail),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                        Text(
+                                            text = tvEnglishAnnotatedString(detail),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
                         }
-                        if (safeText.short) {
-                            Text(
-                                text = "Note: showing the first 16,384 characters on screen.",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        Button(
+                            onClick = {
+                                resetToEntering(clearCode = shouldClearCodeOnRetry(errorKind))
+                            },
+                        ) {
+                            Text(text = stringResource(R.string.try_again))
                         }
-                    } else if (result != null && (failedCount == 0L || result.filesOk > 0L)) {
-                        val doneSummary = pluralStringResource(
-                            R.plurals.receive_offer_summary,
-                            tvPluralQuantity(result.filesOk),
-                            result.filesOk,
-                            formatSiBytes(result.bytes),
-                        )
-                        val savedTo = stringResource(
-                            R.string.receive_save_to,
-                            bridge.revealControls(downloadsDirectory.absolutePath),
-                        )
-                        Text(
-                            text = "$doneSummary · $savedTo",
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    Button(onClick = ::resetToEntering) {
-                        Text(text = stringResource(R.string.done))
                     }
                 }
+            }
 
-                TvReceiveStage.Failed -> {
-                    val errorKind = failure?.kind ?: TvErrorKind.Other
-                    val detail = bridge.revealControls(failure?.detail.orEmpty())
+            // Right-hand 10-foot companion QR & security card
+            Surface(
+                modifier = Modifier
+                    .weight(0.34f)
+                    .fillMaxHeight(),
+                shape = RoundedCornerShape(24.dp),
+                colors = SurfaceDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
                     Text(
-                        text = stringResource(tvErrorMessageRes(errorKind)),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.error,
+                        text = stringResource(R.string.tv_receive_qr_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() },
                     )
-                    if (detail.isNotBlank()) {
-                        Text(
-                            text = detail,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    Button(onClick = ::resetToEntering) {
-                        Text(text = stringResource(R.string.try_again))
-                    }
+                    TvQrPairingCard(
+                        content = "https://totaldrop.app",
+                        accessibilityLabel = stringResource(R.string.tv_receive_qr_a11y),
+                        size = 210.dp,
+                    )
+                    Text(
+                        text = stringResource(R.string.tv_receive_qr_steps),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
             }
         }
 
-        // Right-hand 10-foot companion QR & security card
-        Surface(
-            modifier = Modifier
-                .weight(0.34f)
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(24.dp),
-            colors = SurfaceDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            Column(
+        if (showStopConfirm) {
+            LaunchedEffect(Unit) {
+                keepGoingFocus.requestFocus()
+            }
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f)),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = "Send from Your Phone",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                TvQrPairingCard(
-                    content = "https://totaldrop.app",
-                    accessibilityLabel = "QR code for https://totaldrop.app",
-                    size = 210.dp,
-                )
-                Text(
-                    text = "1. Open TotalDrop on your phone or visit totaldrop.app.\n" +
-                        "2. Choose Send and pick files or text.\n" +
-                        "3. Enter the 2-word code on the left and check the 4 verification words.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = SurfaceDefaults.colors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth(0.62f)
+                        .padding(24.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(28.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.cancel_transfer_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Assertive
+                            },
+                        )
+                        Text(
+                            text = stringResource(R.string.cancel_transfer_body),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Button(
+                                onClick = { showStopConfirm = false },
+                                modifier = Modifier.focusRequester(keepGoingFocus),
+                            ) {
+                                Text(text = stringResource(R.string.keep_going))
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    val pending = offer
+                                    if (stage == TvReceiveStage.Offered && pending != null) {
+                                        beginDecline(pending)
+                                    } else {
+                                        resetToEntering(clearCode = true)
+                                    }
+                                },
+                            ) {
+                                Text(text = stringResource(R.string.stop))
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -696,8 +978,8 @@ internal fun OversizedCodeSlots(rawInput: String) {
         .filter { it.isNotEmpty() }
     val slotLabels = listOf(
         tokens.getOrNull(0) ?: "#",
-        tokens.getOrNull(1) ?: "word-one",
-        tokens.getOrNull(2) ?: "word-two",
+        tokens.getOrNull(1) ?: stringResource(R.string.tv_receive_slot_word_one),
+        tokens.getOrNull(2) ?: stringResource(R.string.tv_receive_slot_word_two),
     ) + if (tokens.size >= 4) listOf(tokens[3]) else emptyList()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -719,19 +1001,23 @@ internal fun OversizedCodeSlots(rawInput: String) {
                         )
                         .padding(horizontal = 22.dp, vertical = 14.dp),
                 ) {
-                    Text(
-                        text = part,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = if (filled) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
+                    if (filled) {
+                        Text(
+                            text = tvEnglishAnnotatedString(part),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    } else {
+                        Text(
+                            text = part,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 if (index < slotLabels.lastIndex) {
                     Text(
-                        text = "–",
+                        text = "-",
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -745,6 +1031,8 @@ internal fun OversizedCodeSlots(rawInput: String) {
 @Composable
 internal fun VerificationWordsBanner(words: List<String>) {
     if (words.isEmpty()) return
+    val title = tvCriticalString(R.string.verification_title, R.bool.fallback_verification_title)
+    val hint = tvCriticalString(R.string.verification_hint, R.bool.fallback_verification_hint)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -753,20 +1041,22 @@ internal fun VerificationWordsBanner(words: List<String>) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = stringResource(R.string.verification_title),
+        TvSafeText(
+            text = title.text,
+            isEnglishFallback = title.isEnglishFallback,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Text(
-                text = words.joinToString("   •   "),
+                text = tvEnglishAnnotatedString(words.joinToString("   •   ")),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
-        Text(
-            text = stringResource(R.string.verification_hint),
+        TvSafeText(
+            text = hint.text,
+            isEnglishFallback = hint.isEnglishFallback,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
@@ -775,25 +1065,55 @@ internal fun VerificationWordsBanner(words: List<String>) {
 
 /**
  * Floor-rounded regional progress bar (#483):
- * TalkBack `stateDescription` reports the exact integer `wholePercent` shown visually,
- * preventing screen readers from announcing `100` when `995 / 1000` bytes have arrived.
+ * TalkBack `stateDescription` reports the localized `progress_percent` string matching
+ * the exact floor-rounded integer `wholePercent` shown visually, and renders an
+ * indeterminate moving bar when `total <= 0`.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun TvTransferProgressBar(done: Long, total: Long) {
+    val indeterminate = total <= 0L
     val pct = computeFloorPercent(done, total)
-    val fraction = if (total > 0L) (pct.wholePercent / 100f).coerceIn(0f, 1f) else 0f
+    val fraction = if (!indeterminate) (pct.wholePercent / 100f).coerceIn(0f, 1f) else 0f
+    val localizedState = if (indeterminate) {
+        stringResource(R.string.receive_receiving)
+    } else {
+        stringResource(R.string.progress_percent, pct.wholePercent)
+    }
+
+    var sweepStart by remember { mutableFloatStateOf(0.01f) }
+    LaunchedEffect(indeterminate) {
+        if (!indeterminate) return@LaunchedEffect
+        var direction = 1f
+        while (true) {
+            delay(80L)
+            val next = sweepStart + direction * 0.06f
+            if (next >= 0.69f) {
+                sweepStart = 0.69f
+                direction = -1f
+            } else if (next <= 0.01f) {
+                sweepStart = 0.01f
+                direction = 1f
+            } else {
+                sweepStart = next
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
-                stateDescription = pct.wholePercent.toString()
-                progressBarRangeInfo = ProgressBarRangeInfo(
-                    current = pct.wholePercent.toFloat(),
-                    range = 0f..100f,
-                    steps = 99,
-                )
+                stateDescription = localizedState
+                progressBarRangeInfo = if (indeterminate) {
+                    ProgressBarRangeInfo.Indeterminate
+                } else {
+                    ProgressBarRangeInfo(
+                        current = pct.wholePercent.toFloat(),
+                        range = 0f..100f,
+                        steps = 99,
+                    )
+                }
             },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -801,15 +1121,26 @@ internal fun TvTransferProgressBar(done: Long, total: Long) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = "${formatSiBytes(done)} / ${formatSiBytes(total)}",
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = pct.regionalLabel,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            val doneLabel = tvFormatBytes(done)
+            val totalLabel = tvFormatBytes(total)
+            val byteSummary = if (indeterminate) {
+                isolateLtrCode(doneLabel)
+            } else {
+                isolateLtrCode("$doneLabel / $totalLabel")
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text = byteSummary,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+            if (!indeterminate) {
+                Text(
+                    text = pct.regionalLabel,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
         Box(
             modifier = Modifier
@@ -818,13 +1149,28 @@ internal fun TvTransferProgressBar(done: Long, total: Long) {
                 .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction)
-                    .height(16.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-            )
+            if (indeterminate) {
+                val trailingWeight = (1f - sweepStart - 0.30f).coerceAtLeast(0.01f)
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Spacer(modifier = Modifier.weight(sweepStart.coerceAtLeast(0.01f)))
+                    Box(
+                        modifier = Modifier
+                            .weight(0.30f)
+                            .height(16.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.primary),
+                    )
+                    Spacer(modifier = Modifier.weight(trailingWeight))
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(fraction)
+                        .height(16.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.primary),
+                )
+            }
         }
     }
 }

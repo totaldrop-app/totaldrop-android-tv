@@ -62,6 +62,31 @@
     <string name="send_text_hint">Nhập hoặc dán văn bản cần gửi</string>
     <string name="send_text_too_long">Văn bản tối đa %1$s. Hãy gửi văn bản dài hơn dưới dạng tệp.</string>
     <string name="send_text_done">Văn bản đã đến nguyên vẹn.</string>
+    <string name="send_waiting_accept">Kiểm tra các từ, rồi chờ người nhận chấp nhận.</string>
+    <string name="cancel_transfer_title">Dừng lần truyền này?</string>
+    <string name="cancel_transfer_body">Bên kia sẽ được thông báo rằng việc truyền đã dừng.</string>
+    <string name="keep_going">Tiếp tục</string>
+    <string name="draft_translation">Bản dịch này đang được xem xét. Hãy giúp cải thiện trên GitHub.</string>
+    <string name="more_info">Chi tiết</string>
+    <string name="technical_detail">Thông báo kỹ thuật bằng tiếng Anh, để đính kèm khi báo cáo sự cố:</string>
+    <string name="settings">Cài đặt</string>
+    <string name="settings_about">Giới thiệu</string>
+    <string name="settings_about_body">TotalDrop miễn phí và mã nguồn mở, hoạt động nhờ quyên góp. Giấy phép GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Quyền riêng tư</string>
+    <string name="settings_privacy_body">Máy chủ điểm hẹn, máy chủ chuyển tiếp và máy chủ STUN của Cloudflare thấy địa chỉ IP của bạn, thiết bị kia cũng thấy khi kết nối trực tiếp (trừ khi bật chế độ riêng tư). Không ai trong số đó thấy tên tệp, nội dung hay khóa. Bản thân máy chủ của chúng tôi không lưu nhật ký, nhưng Cloudflare, nơi vận hành các máy chủ này, lưu giữ một mẫu các yêu cầu kèm địa chỉ IP trong ít nhất 31 ngày. Tệp đi trực tiếp giữa các thiết bị khi có thể, nếu không thì qua máy chủ chuyển tiếp; dù cách nào cũng được mã hóa đầu cuối.</string>
+    <string name="settings_save">Lưu</string>
+    <string name="settings_server">Máy chủ điểm hẹn</string>
+    <string name="settings_server_help">Giúp hai thiết bị có cùng mã tìm thấy nhau. Máy chủ này không bao giờ thấy tệp hay khóa của bạn.</string>
+    <string name="settings_server_invalid">Phải bắt đầu bằng wss://</string>
+    <string name="settings_server_reset">Dùng mặc định</string>
+    <string name="settings_version">Phiên bản %1$s</string>
+    <string name="settings_words_english">Mã và từ xác minh luôn bằng tiếng Anh, để hai thiết bị dùng ngôn ngữ khác nhau hiển thị các từ giống nhau.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -98,4 +123,10 @@
     <string name="cause_not_found">Không tìm thấy một tệp hoặc thư mục. Có thể nó đã bị di chuyển hoặc xóa.</string>
     <string name="cause_read_only">Thư mục nằm trên ổ đĩa không thể ghi.</string>
     <string name="cause_file_changed">Một tệp đã thay đổi trong lúc gửi. Hãy gửi lại sau khi đã lưu.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

@@ -64,6 +64,31 @@
     <string name="send_text_hint">Skriv eller indsæt teksten, der skal sendes</string>
     <string name="send_text_too_long">En tekst kan højst fylde %1$s. Send en længere tekst som fil.</string>
     <string name="send_text_done">Teksten kom frem i god behold.</string>
+    <string name="send_waiting_accept">Tjek ordene, og vent så på, at modtageren accepterer.</string>
+    <string name="cancel_transfer_title">Stop overførslen?</string>
+    <string name="cancel_transfer_body">Den anden side får besked om, at overførslen blev stoppet.</string>
+    <string name="keep_going">Fortsæt</string>
+    <string name="draft_translation">Denne oversættelse er ved at blive gennemgået. Hjælp med at forbedre den på GitHub.</string>
+    <string name="more_info">Detaljer</string>
+    <string name="technical_detail">Teknisk besked på engelsk, som du kan vedlægge, når du rapporterer et problem:</string>
+    <string name="settings">Indstillinger</string>
+    <string name="settings_about">Om</string>
+    <string name="settings_about_body">TotalDrop er gratis og open source og finansieres af donationer. Licens: GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Privatliv</string>
+    <string name="settings_privacy_body">Mødeserveren, relæserveren og Cloudflares STUN-server ser din IP-adresse, og det gør den anden enhed også, når I forbinder direkte (medmindre privatlivstilstand er slået til). Ingen af dem ser filnavne, indhold eller nøgler. Vores servere gemmer ingen logs selv, men Cloudflare, som driver dem, gemmer et udsnit af anmodningerne med IP-adresser i mindst 31 dage. Filerne går direkte mellem enhederne, når det er muligt, ellers gennem relæserveren; de er end-to-end-krypterede i begge tilfælde.</string>
+    <string name="settings_save">Gem</string>
+    <string name="settings_server">Mødeserver</string>
+    <string name="settings_server_help">Hjælper to enheder med samme kode med at finde hinanden. Den ser aldrig dine filer eller nøgler.</string>
+    <string name="settings_server_invalid">Skal starte med wss://</string>
+    <string name="settings_server_reset">Brug standard</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_words_english">Koder og bekræftelsesord er altid på engelsk, så to enheder på forskellige sprog viser de samme ord.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">En fil eller mappe blev ikke fundet. Den er måske flyttet eller slettet.</string>
     <string name="cause_read_only">Mappen ligger på en disk, der ikke kan skrives til.</string>
     <string name="cause_file_changed">En fil ændrede sig, mens den blev sendt. Send den igen, når den er gemt.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

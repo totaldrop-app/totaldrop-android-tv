@@ -83,6 +83,34 @@ TV_STRING_KEYS: dict[str, str] = {
     "send_text_hint": "sendTextHint",
     "send_text_too_long": "sendTextTooLong",
     "send_text_done": "sendTextDone",
+    "send_waiting_accept": "sendWaitingAccept",
+    # Stop confirmation, details, and draft banner
+    "cancel_transfer_title": "cancelTransferTitle",
+    "cancel_transfer_body": "cancelTransferBody",
+    "keep_going": "keepGoing",
+    "draft_translation": "draftTranslation",
+    "more_info": "moreInfo",
+    "technical_detail": "technicalDetail",
+    # Settings & About
+    "settings": "settings",
+    "settings_about": "settingsAbout",
+    "settings_about_body": "settingsAboutBody",
+    "settings_privacy": "settingsPrivacy",
+    "settings_privacy_body": "settingsPrivacyBody",
+    "settings_save": "settingsSave",
+    "settings_server": "settingsServer",
+    "settings_server_help": "settingsServerHelp",
+    "settings_server_invalid": "settingsServerInvalid",
+    "settings_server_reset": "settingsServerReset",
+    "settings_version": "settingsVersion",
+    "settings_words_english": "settingsWordsEnglish",
+    # Byte size units (SI decimal)
+    "size_bytes": "sizeBytes",
+    "size_kb": "sizeKB",
+    "size_mb": "sizeMB",
+    "size_gb": "sizeGB",
+    "size_tb": "sizeTB",
+    "size_pb": "sizePB",
     # Verification, privacy, progress & link-busy
     "verification_title": "verificationTitle",
     "verification_hint": "verificationHint",
@@ -467,7 +495,10 @@ def format_android_text(
 
 
 # REUSE-IgnoreStart (XML headers below belong to generated files, not this script)
-def render_l10n_xml(entries: list[tuple[str, str | list[tuple[str, str]], bool]]) -> str:
+def render_l10n_xml(
+    entries: list[tuple[str, str | list[tuple[str, str]], bool]],
+    fallback_flags: list[tuple[str, bool]] | None = None,
+) -> str:
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         "<!-- SPDX-FileCopyrightText: 2026 The TotalDrop Contributors",
@@ -488,6 +519,9 @@ def render_l10n_xml(entries: list[tuple[str, str | list[tuple[str, str]], bool]]
             for quantity, item_text in payload:
                 lines.append(f'        <item quantity="{quantity}">{item_text}</item>')
             lines.append("    </plurals>")
+    for flag_name, is_fallback in fallback_flags or ():
+        bool_val = "true" if is_fallback else "false"
+        lines.append(f'    <bool name="{flag_name}">{bool_val}</bool>')
     lines.append("</resources>")
     return "\n".join(lines) + "\n"
 
@@ -562,6 +596,7 @@ def build_outputs(
     for tag in sorted(arb_by_tag):
         data = arb_by_tag[tag]
         entries: list[tuple[str, str | list[tuple[str, str]], bool]] = []
+        fallback_flags: list[tuple[str, bool]] = []
         for res_name, arb_key in TV_STRING_KEYS.items():
             raw_val = data.get(arb_key)
             # Apply the critical-string gate before skipping missing keys so an
@@ -575,6 +610,8 @@ def build_outputs(
                     or status.needs_english(tag, arb_key, arb_by_tag)
                 )
             )
+            if arb_key in status.critical:
+                fallback_flags.append((f"fallback_{res_name}", is_gated))
             if raw_val is None and not is_gated:
                 continue
             if raw_val is not None and not isinstance(raw_val, str):
@@ -650,7 +687,7 @@ def build_outputs(
 
         if not entries:
             continue
-        xml_content = render_l10n_xml(entries)
+        xml_content = render_l10n_xml(entries, fallback_flags)
         for folder in locale_folders(tag):
             rel = pathlib.PurePosixPath(folder) / STRINGS_FILE_NAME
             if rel in outputs:

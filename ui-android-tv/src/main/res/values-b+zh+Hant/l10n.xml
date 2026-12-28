@@ -62,6 +62,31 @@
     <string name="send_text_hint">輸入或貼上要傳送的文字</string>
     <string name="send_text_too_long">文字最多 %1$s。較長的文字請以檔案傳送。</string>
     <string name="send_text_done">文字已完整送達。</string>
+    <string name="send_waiting_accept">核對單字，然後等待接收者接受。</string>
+    <string name="cancel_transfer_title">要停止這次傳輸嗎？</string>
+    <string name="cancel_transfer_body">對方會收到傳輸已停止的通知。</string>
+    <string name="keep_going">繼續</string>
+    <string name="draft_translation">這份翻譯正在審閱中。歡迎到 GitHub 協助改進。</string>
+    <string name="more_info">詳細資訊</string>
+    <string name="technical_detail">英文技術訊息，回報問題時可附上：</string>
+    <string name="settings">設定</string>
+    <string name="settings_about">關於</string>
+    <string name="settings_about_body">TotalDrop 免費且開放原始碼，依靠捐款營運。採用 GPL-3.0-or-later 授權。</string>
+    <string name="settings_privacy">隱私權</string>
+    <string name="settings_privacy_body">中介伺服器、中繼伺服器和 Cloudflare 的 STUN 伺服器會看到你的 IP 位址；直接連線時，對方裝置也會看到（除非開啟了隱私模式）。它們都看不到檔案名稱、檔案內容或金鑰。我們的伺服器自身不保留記錄，但執行這些伺服器的 Cloudflare 會將帶有 IP 位址的要求樣本保留至少 31 天。檔案會盡可能在裝置之間直接傳輸，否則經由中繼伺服器；無論哪種方式都是端對端加密。</string>
+    <string name="settings_save">儲存</string>
+    <string name="settings_server">中介伺服器</string>
+    <string name="settings_server_help">協助持有相同代碼的兩部裝置找到彼此。它絕對看不到你的檔案或金鑰。</string>
+    <string name="settings_server_invalid">必須以 wss:// 開頭</string>
+    <string name="settings_server_reset">使用預設值</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_words_english">代碼和驗證單字在任何語言下都使用英文，這樣兩部語言不同的裝置會顯示相同的單字。</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -98,4 +123,10 @@
     <string name="cause_not_found">找不到某個檔案或資料夾。它可能已被移動或刪除。</string>
     <string name="cause_read_only">該資料夾位於無法寫入的磁碟上。</string>
     <string name="cause_file_changed">檔案在傳送過程中發生了變化。儲存後請重新傳送。</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

@@ -64,6 +64,31 @@
     <string name="send_text_hint">متنی را که می‌خواهید بفرستید بنویسید یا جای‌گذاری کنید</string>
     <string name="send_text_too_long">متن حداکثر می‌تواند %1$s باشد. متن بلندتر را به‌صورت فایل بفرستید.</string>
     <string name="send_text_done">متن سالم رسید.</string>
+    <string name="send_waiting_accept">کلمات را بررسی کنید، سپس منتظر بمانید تا گیرنده بپذیرد.</string>
+    <string name="cancel_transfer_title">این انتقال متوقف شود؟</string>
+    <string name="cancel_transfer_body">به طرف مقابل اطلاع داده می‌شود که انتقال متوقف شد.</string>
+    <string name="keep_going">ادامه</string>
+    <string name="draft_translation">این ترجمه در حال بازبینی است. در GitHub به بهتر شدن آن کمک کنید.</string>
+    <string name="more_info">جزئیات</string>
+    <string name="technical_detail">پیام فنی به انگلیسی، برای افزودن هنگام گزارش مشکل:</string>
+    <string name="settings">تنظیمات</string>
+    <string name="settings_about">درباره</string>
+    <string name="settings_about_body">TotalDrop رایگان و متن‌باز است و با کمک‌های مالی اداره می‌شود. مجوز GPL-3.0-or-later.</string>
+    <string name="settings_privacy">حریم خصوصی</string>
+    <string name="settings_privacy_body">سرور هماهنگی، سرور رله و سرور STUN شرکت Cloudflare نشانی IP شما را می‌بینند، و وقتی مستقیم وصل می‌شوید دستگاه دیگر هم آن را می‌بیند (مگر اینکه حالت حریم خصوصی روشن باشد). هیچ‌کدام نام فایلها، محتوا یا کلیدها را نمی‌بینند. سرورهای ما خودشان هیچ گزارشی نگه نمی‌دارند، اما Cloudflare که آن‌ها را اجرا می‌کند، نمونه‌ای از درخواست‌ها را همراه با نشانی‌های IP به مدت دست‌کم 31 روز نگه می‌دارد. فایل‌ها هر وقت ممکن باشد مستقیما بین دستگاه‌ها جابجا می‌شوند و در غیر این صورت از سرور رله می‌گذرند؛ در هر دو حالت رمزگذاری سرتاسری دارند.</string>
+    <string name="settings_save">ذخیره</string>
+    <string name="settings_server">سرور هماهنگی</string>
+    <string name="settings_server_help">به دو دستگاه با کد یکسان کمک می‌کند یکدیگر را پیدا کنند. هرگز فایل‌ها یا کلیدهای شما را نمی‌بیند.</string>
+    <string name="settings_server_invalid">باید با wss:// شروع شود</string>
+    <string name="settings_server_reset">استفاده از پیش‌فرض</string>
+    <string name="settings_version">نسخه %1$s</string>
+    <string name="settings_words_english">کدها و کلمات تأیید در همه زبان‌ها انگلیسی می‌مانند تا دو دستگاه با زبان‌های متفاوت همان کلمات را نشان دهند.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">یک فایل یا پوشه پیدا نشد. شاید جابه‌جا یا حذف شده باشد.</string>
     <string name="cause_read_only">پوشه روی دیسکی است که نمی‌توان روی آن نوشت.</string>
     <string name="cause_file_changed">یک فایل هنگام ارسال تغییر کرد. پس از ذخیره شدن، دوباره آن را بفرستید.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

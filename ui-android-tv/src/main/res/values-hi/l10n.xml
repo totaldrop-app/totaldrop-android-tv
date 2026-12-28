@@ -64,6 +64,31 @@
     <string name="send_text_hint">भेजने के लिए टेक्स्ट लिखें या पेस्ट करें</string>
     <string name="send_text_too_long">टेक्स्ट ज़्यादा से ज़्यादा %1$s का हो सकता है। लंबा टेक्स्ट फ़ाइल के रूप में भेजें।</string>
     <string name="send_text_done">टेक्स्ट पूरा पहुँच गया।</string>
+    <string name="send_waiting_accept">शब्द जाँचें, फिर पाने वाले के स्वीकार करने का इंतज़ार करें।</string>
+    <string name="cancel_transfer_title">यह ट्रांसफ़र रोकें?</string>
+    <string name="cancel_transfer_body">दूसरी तरफ़ बताया जाएगा कि ट्रांसफ़र रुक गया।</string>
+    <string name="keep_going">जारी रखें</string>
+    <string name="draft_translation">इस अनुवाद की समीक्षा हो रही है। GitHub पर इसे बेहतर बनाने में मदद करें।</string>
+    <string name="more_info">विवरण</string>
+    <string name="technical_detail">अंग्रेज़ी में तकनीकी संदेश, समस्या की रिपोर्ट करते समय जोड़ने के लिए:</string>
+    <string name="settings">सेटिंग</string>
+    <string name="settings_about">परिचय</string>
+    <string name="settings_about_body">TotalDrop मुफ़्त और ओपन सोर्स है, दान से चलता है। लाइसेंस GPL-3.0-or-later।</string>
+    <string name="settings_privacy">निजता</string>
+    <string name="settings_privacy_body">संपर्क सर्वर, रिले सर्वर और Cloudflare का STUN सर्वर आपका IP पता देखते हैं, और सीधे कनेक्ट होने पर दूसरा डिवाइस भी देखता है (जब तक निजता मोड चालू न हो)। इनमें से कोई भी फ़ाइलों के नाम, सामग्री या कुंजियाँ नहीं देखता। हमारे सर्वर अपना कोई लॉग नहीं रखते, लेकिन उन्हें चलाने वाला Cloudflare IP पतों के साथ अनुरोधों का एक नमूना कम से कम 31 दिन रखता है। जब संभव हो, फ़ाइलें सीधे डिवाइस के बीच जाती हैं, नहीं तो रिले सर्वर से होकर; दोनों ही तरह वे एंड-टू-एंड एन्क्रिप्टेड रहती हैं।</string>
+    <string name="settings_save">सहेजें</string>
+    <string name="settings_server">संपर्क सर्वर</string>
+    <string name="settings_server_help">एक ही कोड वाले दो डिवाइस को एक-दूसरे को ढूँढने में मदद करता है। यह आपकी फ़ाइलें या कुंजियाँ कभी नहीं देखता।</string>
+    <string name="settings_server_invalid">wss:// से शुरू होना चाहिए</string>
+    <string name="settings_server_reset">डिफ़ॉल्ट इस्तेमाल करें</string>
+    <string name="settings_version">वर्शन %1$s</string>
+    <string name="settings_words_english">कोड और सत्यापन शब्द हर भाषा में अंग्रेज़ी में रहते हैं, ताकि अलग-अलग भाषाओं वाले दो डिवाइस एक जैसे शब्द दिखाएँ।</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">कोई फ़ाइल या फ़ोल्डर नहीं मिला। हो सकता है उसे हटाया या मिटाया गया हो।</string>
     <string name="cause_read_only">फ़ोल्डर ऐसी डिस्क पर है जिस पर लिखा नहीं जा सकता।</string>
     <string name="cause_file_changed">भेजते समय एक फ़ाइल बदल गई। सेव होने के बाद उसे फिर से भेजें।</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

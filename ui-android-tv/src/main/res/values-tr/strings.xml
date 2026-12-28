@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="tv_receive_quick_digits">Kumanda Hızlı Başlangıç Rakamları</string>
+    <string name="tv_receive_hyphen">Tire (-)</string>
+    <string name="tv_receive_backspace">Geri sil</string>
+    <string name="tv_receive_clear">Temizle</string>
+    <string name="tv_receive_connecting_body">Uçtan uca şifreli CPace + ML-KEM-768 oturumu kuruluyor.</string>
+    <string name="tv_receive_declining_title">Teklif Reddediliyor…</string>
+    <string name="tv_receive_declining_body">Gönderene bildiriliyor ve şifreli oturum kapatılıyor.</string>
+    <string name="tv_receive_show_text">Metni Göster</string>
+    <string name="tv_receive_text_hidden">Not: gizli kontrol veya yön karakterleri &lt;U+XXXX&gt; olarak gösterildi.</string>
+    <string name="tv_receive_text_shortened">Not: ekranda yalnızca ilk 16.384 karakter gösteriliyor.</string>
+    <plurals name="tv_receive_folders">
+        <item quantity="other">%1$,d klasör</item>
+    </plurals>
+    <string name="tv_receive_saved_files">Kaydedilen öğeler</string>
+    <string name="tv_receive_qr_title">Telefonunuzdan Gönderin</string>
+    <string name="tv_receive_qr_a11y">https://totaldrop.app için QR kodu</string>
+    <string name="tv_receive_qr_steps">1. Telefonunuzda TotalDrop\'u açın veya totaldrop.app adresine gidin.\n2. Gönder\'i seçip dosya veya metin belirleyin.\n3. Soldaki 2 kelimelik kodu girin ve 4 doğrulama kelimesini kontrol edin.</string>
+    <string name="tv_receive_slot_word_one">kelime-1</string>
+    <string name="tv_receive_slot_word_two">kelime-2</string>
+    <string name="tv_theme_label">Görünüm</string>
+    <string name="tv_theme_dark">Koyu</string>
+    <string name="tv_theme_light">Açık</string>
+    <string name="tv_theme_auto">Otomatik</string>
+    <string name="tv_settings_privacy_enable_title">Yalnızca aktarıcı gizlilik modu açılsın mı?</string>
+    <string name="tv_settings_privacy_enable_body">IP adresiniz diğer cihazdan gizlenir ve yönlendirici port eşleme kapatılır. Aktarımlar şifreli aktarıcı üzerinden geçer; bu daha yavaş olabilir ve aktarıcı boyut sınırına takılabilir.</string>
+    <string name="tv_settings_privacy_enable_confirm">Etkinleştir</string>
+    <string name="tv_settings_on">Açık</string>
+    <string name="tv_settings_off">Kapalı</string>
+    <string name="tv_settings_saved">Ayarlar kaydedildi.</string>
+    <string name="tv_hide_details">Ayrıntıları gizle</string>
+    <string name="tv_received_text_label">Alınan metin</string>
+</resources>

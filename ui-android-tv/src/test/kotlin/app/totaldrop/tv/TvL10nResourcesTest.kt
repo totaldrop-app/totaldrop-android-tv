@@ -136,4 +136,40 @@ class TvL10nResourcesTest {
         }
         assertTrue("Expected locales with %1$,d in eq_1 strings", placeholderLocales >= 5)
     }
+
+    @Test
+    fun `critical fallback booleans mark unreviewed locales true and en or tr false`() {
+        val resDir = resolveResDir()
+        val factory = DocumentBuilderFactory.newInstance()
+        val criticalFlags = listOf(
+            "fallback_verification_title",
+            "fallback_verification_hint",
+            "fallback_error_wrong_code",
+            "fallback_error_invalid_offer",
+            "fallback_receive_accept",
+            "fallback_receive_decline",
+        )
+        val expectedByDir = mapOf(
+            "values" to "false",
+            "values-tr" to "false",
+            "values-ar" to "true",
+            "values-he" to "true",
+            "values-iw" to "true",
+            "values-fa" to "true",
+            "values-ur" to "true",
+        )
+        for ((dir, expected) in expectedByDir) {
+            val doc = factory.newDocumentBuilder().parse(File(resDir, "$dir/l10n.xml"))
+            val bools = doc.getElementsByTagName("bool")
+            val byName = mutableMapOf<String, String>()
+            for (i in 0 until bools.length) {
+                val node = bools.item(i)
+                val name = node.attributes?.getNamedItem("name")?.nodeValue ?: continue
+                byName[name] = node.textContent.orEmpty().trim()
+            }
+            for (flag in criticalFlags) {
+                assertEquals("Unexpected $flag in $dir/l10n.xml", expected, byName[flag])
+            }
+        }
+    }
 }

@@ -62,6 +62,31 @@
     <string name="send_text_hint">送信するテキストを入力するか貼り付けてください</string>
     <string name="send_text_too_long">テキストは最大 %1$s までです。それより長いものはファイルとして送信してください。</string>
     <string name="send_text_done">テキストは欠けることなく届きました。</string>
+    <string name="send_waiting_accept">単語を確認してから、受信者が受け取るのを待ってください。</string>
+    <string name="cancel_transfer_title">この転送を中止しますか？</string>
+    <string name="cancel_transfer_body">転送を中止したことが相手に通知されます。</string>
+    <string name="keep_going">続ける</string>
+    <string name="draft_translation">この翻訳はレビュー中です。GitHub で改善にご協力ください。</string>
+    <string name="more_info">詳細</string>
+    <string name="technical_detail">問題を報告するときに添える、英語の技術メッセージ:</string>
+    <string name="settings">設定</string>
+    <string name="settings_about">このアプリについて</string>
+    <string name="settings_about_body">TotalDrop は無料のオープンソースソフトウェアで、寄付によって運営されています。ライセンスは GPL-3.0-or-later です。</string>
+    <string name="settings_privacy">プライバシー</string>
+    <string name="settings_privacy_body">仲介サーバー、リレー、Cloudflare の STUN サーバーにはあなたの IP アドレスが見えます。直接接続した場合は相手のデバイスにも見えます（プライバシーモードがオンの場合を除く）。いずれもファイル名、内容、鍵は見えません。私たちのサーバー自身はログを残しませんが、サーバーを運用する Cloudflare は IP アドレスを含むリクエストのサンプルを少なくとも 31 日間保持します。ファイルは可能であればデバイス間で直接、そうでなければリレーを経由して送られます。どちらの場合もエンドツーエンドで暗号化されます。</string>
+    <string name="settings_save">保存</string>
+    <string name="settings_server">仲介サーバー</string>
+    <string name="settings_server_help">同じコードを持つ2台のデバイスが互いを見つけられるようにします。ファイルや鍵を見ることはありません。</string>
+    <string name="settings_server_invalid">「wss://」で始まる必要があります</string>
+    <string name="settings_server_reset">デフォルトを使用</string>
+    <string name="settings_version">バージョン %1$s</string>
+    <string name="settings_words_english">コードと確認用の単語はどの言語でも英語のままです。言語の異なるデバイス同士でも同じ単語が表示されるようにするためです。</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -98,4 +123,10 @@
     <string name="cause_not_found">ファイルまたはフォルダーが見つかりません。移動または削除された可能性があります。</string>
     <string name="cause_read_only">フォルダーが書き込みできないディスク上にあります。</string>
     <string name="cause_file_changed">送信中にファイルが変更されました。保存してからもう一度送信してください。</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

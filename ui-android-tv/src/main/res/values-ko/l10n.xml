@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">사용 중인 코드가 아닙니다. 잘못 입력했거나, 만료되었거나, 이미 사용된 코드입니다. 보내는 사람에게 새 코드를 요청하세요.</string>
     <string name="error_code_expired">아무도 사용하지 않은 채 코드가 만료되었습니다. 새 코드를 받으려면 다시 보내세요.</string>
     <string name="error_bad_server">서버 주소가 유효하지 않습니다. \'wss://\'로 시작해야 합니다.</string>
+    <string name="error_rate_limited">너무 자주 시도했습니다. 잠시 기다렸다가 다시 시도하세요.</string>
     <string name="error_connect">다른 기기에 연결할 수 없습니다. 두 기기가 모두 온라인 상태인지 확인하고 다시 시도하세요.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">파일을 읽거나 저장할 수 없습니다.</string>
     <string name="error_text_damaged">텍스트가 손상 없이 도착하지 않아 표시하지 않습니다.</string>
+    <string name="error_relay_limit_exceeded">이 전송은 호스팅 릴레이 크기 제한을 초과합니다. 직접 전송하려면 개인정보 보호 모드를 끄거나 자체 호스팅 릴레이를 사용하세요.</string>
     <string name="error_other">문제가 발생했습니다.</string>
     <string name="cause_timed_out">연결이 응답하지 않습니다. 기기 중 하나의 네트워크가 끊겼거나 절전 모드로 전환되었을 수 있습니다.</string>
     <string name="cause_connection_lost">상대 기기와의 연결이 끊어졌습니다.</string>

@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">このコードは使われていません。入力を間違えたか、有効期限が切れたか、すでに使用済みです。送信者に新しいコードを依頼してください。</string>
     <string name="error_code_expired">誰にも使われないまま、コードの有効期限が切れました。もう一度送信すると新しいコードが発行されます。</string>
     <string name="error_bad_server">サーバーのアドレスが無効です。「wss://」で始まる必要があります。</string>
+    <string name="error_rate_limited">試行の間隔が短すぎます。少し待ってからやり直してください。</string>
     <string name="error_connect">相手のデバイスに接続できませんでした。両方のデバイスがオンラインであることを確認して、もう一度お試しください。</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">ファイルを読み込めないか、保存できませんでした。</string>
     <string name="error_text_damaged">テキストが欠けることなく届かなかったため、表示しません。</string>
+    <string name="error_relay_limit_exceeded">この転送はホスト型リレーのサイズ上限を超えています。直接転送するためにプライバシーモードをオフにするか、セルフホスト型リレーを使用してください。</string>
     <string name="error_other">問題が発生しました。</string>
     <string name="cause_timed_out">接続が応答しなくなりました。どちらかのデバイスがネットワークから切断されたか、スリープした可能性があります。</string>
     <string name="cause_connection_lost">相手のデバイスとの接続が切れました。</string>

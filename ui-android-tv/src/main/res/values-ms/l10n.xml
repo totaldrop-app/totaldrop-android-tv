@@ -80,11 +80,13 @@
     <string name="error_code_not_in_use">Kod itu tidak digunakan: tersalah taip, telah tamat tempoh atau sudah digunakan. Minta kod baharu daripada penghantar.</string>
     <string name="error_code_expired">Kod tamat tempoh sebelum sesiapa menggunakannya. Hantar semula untuk mendapatkan kod baharu.</string>
     <string name="error_bad_server">Alamat pelayan tidak sah. Ia mesti bermula dengan wss://.</string>
+    <string name="error_rate_limited">Terlalu kerap mencuba; tunggu sebentar dan cuba lagi.</string>
     <string name="error_connect">Tidak dapat menyambung ke peranti lain. Pastikan kedua-dua peranti dalam talian dan cuba lagi.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Satu fail tidak dapat dibaca atau disimpan.</string>
     <string name="error_text_damaged">Teks tidak tiba dengan lengkap, jadi ia tidak dipaparkan.</string>
+    <string name="error_relay_limit_exceeded">Pemindahan ini melebihi had saiz geganti yang dihoskan. Matikan mod privasi untuk pemindahan terus, atau gunakan geganti hos sendiri.</string>
     <string name="error_other">Ada sesuatu yang tidak kena.</string>
     <string name="cause_timed_out">Sambungan berhenti memberi respons. Salah satu peranti mungkin kehilangan rangkaian atau masuk mod tidur.</string>
     <string name="cause_connection_lost">Sambungan ke peranti lain terputus.</string>

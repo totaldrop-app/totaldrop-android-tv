@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">Dieser Code ist nicht in Gebrauch: Er wurde falsch eingegeben, ist abgelaufen oder wurde schon verwendet. Bitten Sie den Absender um einen neuen.</string>
     <string name="error_code_expired">Der Code ist abgelaufen, bevor ihn jemand verwendet hat. Senden Sie erneut, um einen neuen Code zu erhalten.</string>
     <string name="error_bad_server">Die Serveradresse ist ungültig. Sie muss mit wss:// beginnen.</string>
+    <string name="error_rate_limited">Zu viele Versuche kurz hintereinander; warten Sie einen Moment und versuchen Sie es erneut.</string>
     <string name="error_connect">Keine Verbindung zum anderen Gerät möglich. Prüfen Sie, ob beide Geräte online sind, und versuchen Sie es erneut.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Eine Datei konnte nicht gelesen oder gespeichert werden.</string>
     <string name="error_text_damaged">Der Text ist nicht unversehrt angekommen und wird deshalb nicht angezeigt.</string>
+    <string name="error_relay_limit_exceeded">Diese Übertragung überschreitet das Größenlimit des gehosteten Relays. Deaktiviere den Datenschutzmodus für eine direkte Übertragung oder verwende ein selbst gehostetes Relay.</string>
     <string name="error_other">Etwas ist schiefgelaufen.</string>
     <string name="cause_timed_out">Die Verbindung reagiert nicht mehr. Eines der Geräte hat vielleicht das Netzwerk verloren oder ist in den Ruhezustand gegangen.</string>
     <string name="cause_connection_lost">Die Verbindung zum anderen Gerät wurde getrennt.</string>

@@ -88,11 +88,13 @@
     <string name="error_code_not_in_use">Ce code n\'est pas utilisé : il a été mal saisi, a expiré ou a déjà servi. Demandez-en un nouveau à l\'expéditeur.</string>
     <string name="error_code_expired">Le code a expiré avant que quelqu\'un ne l\'utilise. Envoyez à nouveau pour obtenir un nouveau code.</string>
     <string name="error_bad_server">L\'adresse du serveur n\'est pas valide. Elle doit commencer par wss://.</string>
+    <string name="error_rate_limited">Trop de tentatives rapprochées ; patientez un instant puis réessayez.</string>
     <string name="error_connect">Impossible de se connecter à l\'autre appareil. Vérifiez que les deux appareils sont en ligne et réessayez.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Un fichier n\'a pas pu être lu ou enregistré.</string>
     <string name="error_text_damaged">Le texte n’est pas arrivé intact, il n’est donc pas affiché.</string>
+    <string name="error_relay_limit_exceeded">Ce transfert dépasse la limite de taille du relais hébergé. Désactivez le mode confidentialité pour un transfert direct ou utilisez un relais auto-hébergé.</string>
     <string name="error_other">Un problème est survenu.</string>
     <string name="cause_timed_out">La connexion ne répond plus. L\'un des appareils a peut-être perdu le réseau ou s\'est mis en veille.</string>
     <string name="cause_connection_lost">La connexion avec l\'autre appareil a été coupée.</string>

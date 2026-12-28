@@ -88,11 +88,13 @@
     <string name="error_code_not_in_use">Esse código não está em uso: foi mal escrito, expirou ou já foi usado. Peça um novo a quem está a enviar.</string>
     <string name="error_code_expired">O código expirou antes de alguém o usar. Envie de novo para obter um código novo.</string>
     <string name="error_bad_server">O endereço do servidor não é válido. Tem de começar por wss://.</string>
+    <string name="error_rate_limited">Demasiadas tentativas seguidas; aguarde um momento e tente novamente.</string>
     <string name="error_connect">Não foi possível ligar ao outro dispositivo. Verifique se ambos os dispositivos estão online e tente novamente.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Não foi possível ler ou guardar um ficheiro.</string>
     <string name="error_text_damaged">O texto não chegou íntegro, por isso não é mostrado.</string>
+    <string name="error_relay_limit_exceeded">Esta transferência excede o limite de tamanho do retransmissor alojado. Desative o modo de privacidade para uma transferência direta ou utilize um retransmissor próprio.</string>
     <string name="error_other">Ocorreu um problema.</string>
     <string name="cause_timed_out">A ligação deixou de responder. Um dos dispositivos pode ter perdido a rede ou entrado em suspensão.</string>
     <string name="cause_connection_lost">A ligação ao outro dispositivo foi interrompida.</string>

@@ -88,11 +88,13 @@
     <string name="error_code_not_in_use">Codul nu este folosit: a fost tastat greșit, a expirat sau a fost deja folosit. Cereți expeditorului unul nou.</string>
     <string name="error_code_expired">Codul a expirat înainte să îl folosească cineva. Trimiteți din nou pentru a primi un cod nou.</string>
     <string name="error_bad_server">Adresa serverului nu este validă. Trebuie să înceapă cu wss://.</string>
+    <string name="error_rate_limited">Prea multe încercări într-un timp scurt; așteptați puțin și încercați din nou.</string>
     <string name="error_connect">Nu s-a putut realiza conexiunea cu celălalt dispozitiv. Verificați că ambele dispozitive sunt online și încercați din nou.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">Un fișier nu a putut fi citit sau salvat.</string>
     <string name="error_text_damaged">Textul nu a ajuns întreg, așa că nu este afișat.</string>
+    <string name="error_relay_limit_exceeded">Acest transfer depășește limita de dimensiune a releului găzduit. Dezactivează modul de confidențialitate pentru un transfer direct sau folosește un releu găzduit propriu.</string>
     <string name="error_other">Ceva nu a mers bine.</string>
     <string name="cause_timed_out">Conexiunea nu mai răspunde. Unul dintre dispozitive poate a pierdut rețeaua sau a intrat în repaus.</string>
     <string name="cause_connection_lost">Conexiunea cu celălalt dispozitiv s-a întrerupt.</string>

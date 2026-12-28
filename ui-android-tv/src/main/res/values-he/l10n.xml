@@ -88,11 +88,13 @@
     <string name="error_code_not_in_use">הקוד הזה אינו בשימוש: הוא הוקלד בטעות, פג תוקפו או שכבר נעשה בו שימוש. יש לבקש מהשולח קוד חדש.</string>
     <string name="error_code_expired">תוקף הקוד פג לפני שמישהו השתמש בו. יש לשלוח שוב כדי לקבל קוד חדש.</string>
     <string name="error_bad_server">כתובת השרת אינה תקפה. היא חייבת להתחיל ב־wss://.</string>
+    <string name="error_rate_limited">ניסיונות תכופים מדי; יש להמתין רגע ולנסות שוב.</string>
     <string name="error_connect">לא ניתן להתחבר למכשיר השני. יש לוודא ששני המכשירים מחוברים לאינטרנט ולנסות שוב.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">לא ניתן היה לקרוא או לשמור קובץ.</string>
     <string name="error_text_damaged">הטקסט לא הגיע בשלמותו, ולכן אינו מוצג.</string>
+    <string name="error_relay_limit_exceeded">העברה זו חורגת ממגבלת הגודל של הממסר המתארח. כבו את מצב הפרטיות להעברה ישירה, או השתמשו בממסר באירוח עצמי.</string>
     <string name="error_other">משהו השתבש.</string>
     <string name="cause_timed_out">החיבור הפסיק להגיב. ייתכן שאחד המכשירים איבד את הרשת או נכנס למצב שינה.</string>
     <string name="cause_connection_lost">החיבור למכשיר השני נותק.</string>

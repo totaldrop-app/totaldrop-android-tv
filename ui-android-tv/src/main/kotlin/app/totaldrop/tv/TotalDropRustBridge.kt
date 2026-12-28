@@ -57,11 +57,13 @@ enum class TvErrorKind {
     CodeNotInUse,
     CodeExpired,
     BadServer,
+    RateLimited,
     Server,
     Connect,
     InvalidOffer,
     Storage,
     TextDamaged,
+    RelayLimitExceeded,
     Other,
     ;
 
@@ -112,6 +114,11 @@ data class TvShownText(
     val text: String,
     val short: Boolean,
     val hidden: Boolean,
+)
+
+data class TvQrGrid(
+    val modules: String,
+    val width: Int,
 )
 
 /**
@@ -183,6 +190,13 @@ interface TotalDropRustBridge {
     fun maxTextBytes(): Long
     fun normalizeCode(input: String): String?
     fun codeFromLink(link: String): String?
+    fun classifyLink(link: String): String? = codeFromLink(link)
+    fun needsEnglish(tag: String, key: String): Boolean = false
+    fun hasDraftTranslation(tag: String): Boolean = false
+    fun singleWebUrl(text: String): String? = null
+    fun qrForCode(code: String): TvQrGrid = TvQrGrid(modules = "", width = 0)
+    fun setNetworkGateway(gateway: String?) {}
+    fun notifyNetworkChanged() {}
     fun revealControls(name: String): String
     fun shownText(text: String): TvShownText
     fun negotiateLocale(preferences: List<String>, available: List<String>): String?
@@ -251,6 +265,16 @@ internal object TvBridgeJson {
             short = obj.optBoolean("short", false),
             hidden = obj.optBoolean("hidden", false),
         )
+    }
+
+    fun parseQrGrid(json: String): TvQrGrid {
+        val obj = JSONObject(json)
+        val width = obj.optInt("width", 0)
+        val modules = obj.optString("modules", "")
+        if (width !in 1..200 || modules.length != width * width || modules.any { it != '0' && it != '1' }) {
+            return TvQrGrid(modules = "", width = 0)
+        }
+        return TvQrGrid(modules = modules, width = width)
     }
 
     fun parseSendSessionResult(json: String): Result<TvSendSession> =
@@ -359,6 +383,37 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
 
     override fun codeFromLink(link: String): String? =
         if (nativeAvailable) nativeCodeFromLink(link) else null
+
+    override fun classifyLink(link: String): String? =
+        if (nativeAvailable) nativeClassifyLink(link) else null
+
+    override fun needsEnglish(tag: String, key: String): Boolean =
+        if (nativeAvailable) nativeNeedsEnglish(tag, key) else false
+
+    override fun hasDraftTranslation(tag: String): Boolean =
+        if (nativeAvailable) nativeHasDraftTranslation(tag) else false
+
+    override fun singleWebUrl(text: String): String? =
+        if (nativeAvailable) nativeSingleWebUrl(text) else null
+
+    override fun qrForCode(code: String): TvQrGrid {
+        if (!nativeAvailable) return TvQrGrid(modules = "", width = 0)
+        val json = nativeQrForCodeJson(code) ?: return TvQrGrid(modules = "", width = 0)
+        return runCatching { TvBridgeJson.parseQrGrid(json) }
+            .getOrElse { TvQrGrid(modules = "", width = 0) }
+    }
+
+    override fun setNetworkGateway(gateway: String?) {
+        if (nativeAvailable) {
+            nativeSetNetworkGateway(gateway)
+        }
+    }
+
+    override fun notifyNetworkChanged() {
+        if (nativeAvailable) {
+            nativeNotifyNetworkChanged()
+        }
+    }
 
     override fun revealControls(name: String): String =
         resolveRevealControls(name, if (nativeAvailable) nativeRevealControls(name) else null)
@@ -787,6 +842,27 @@ class NativeTotalDropRustBridge : TotalDropRustBridge {
 
         @JvmStatic
         private external fun nativeDeclineOfferJson(offerId: Long): String?
+
+        @JvmStatic
+        private external fun nativeClassifyLink(link: String): String?
+
+        @JvmStatic
+        private external fun nativeNeedsEnglish(tag: String, key: String): Boolean
+
+        @JvmStatic
+        private external fun nativeHasDraftTranslation(tag: String): Boolean
+
+        @JvmStatic
+        private external fun nativeSingleWebUrl(text: String): String?
+
+        @JvmStatic
+        private external fun nativeQrForCodeJson(code: String): String?
+
+        @JvmStatic
+        private external fun nativeSetNetworkGateway(gateway: String?)
+
+        @JvmStatic
+        private external fun nativeNotifyNetworkChanged()
     }
 }
 

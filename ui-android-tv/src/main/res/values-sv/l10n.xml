@@ -82,11 +82,13 @@
     <string name="error_code_not_in_use">Koden används inte: den skrevs fel, har gått ut eller har redan använts. Be avsändaren om en ny.</string>
     <string name="error_code_expired">Koden gick ut innan någon använde den. Skicka igen för att få en ny kod.</string>
     <string name="error_bad_server">Serveradressen är inte giltig. Den måste börja med wss://.</string>
+    <string name="error_rate_limited">För många försök tätt inpå varandra; vänta ett ögonblick och försök igen.</string>
     <string name="error_connect">Kunde inte ansluta till den andra enheten. Kontrollera att båda enheterna är online och försök igen.</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="error_invalid_offer">The offer broke a safety rule, so it was refused.</string>
     <string name="error_storage">En fil kunde inte läsas eller sparas.</string>
     <string name="error_text_damaged">Texten kom inte fram oskadd, så den visas inte.</string>
+    <string name="error_relay_limit_exceeded">Den här överföringen överskrider storleksgränsen för det värdbaserade reläet. Stäng av integritetsläget för direktöverföring eller använd ett eget relä.</string>
     <string name="error_other">Något gick fel.</string>
     <string name="cause_timed_out">Anslutningen slutade svara. En av enheterna kan ha tappat nätverket eller gått i viloläge.</string>
     <string name="cause_connection_lost">Anslutningen till den andra enheten bröts.</string>

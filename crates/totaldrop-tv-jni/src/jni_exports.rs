@@ -581,3 +581,132 @@ pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeDec
     }))
     .unwrap_or(std::ptr::null_mut())
 }
+
+/// Classifies a receive link via `TransferCode::classify_link`:
+/// returns the canonical code, `""` for an empty receive link prefix, or `null` when invalid.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeClassifyLink<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    link: JString<'local>,
+) -> jstring {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(raw) = read_optional_jstring(&mut env, &link, MAX_JNI_LINK_BYTES) else {
+            return std::ptr::null_mut();
+        };
+        match bridge::classify_link(&raw) {
+            Some(code) => to_jstring(&mut env, &code),
+            None => std::ptr::null_mut(),
+        }
+    }))
+    .unwrap_or(std::ptr::null_mut())
+}
+
+/// Returns whether `key` must fall back to English in locale `tag` (#509, #674).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeNeedsEnglish<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    tag: JString<'local>,
+    key: JString<'local>,
+) -> jboolean {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(tag_str) = read_optional_jstring(&mut env, &tag, MAX_JNI_LINK_BYTES) else {
+            return 0;
+        };
+        let Some(key_str) = read_optional_jstring(&mut env, &key, MAX_JNI_LINK_BYTES) else {
+            return 0;
+        };
+        jboolean::from(bridge::needs_english(&tag_str, &key_str))
+    }))
+    .unwrap_or(0)
+}
+
+/// Returns whether locale `tag` contains any unreviewed draft strings (ADR 0008).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeHasDraftTranslation<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    tag: JString<'local>,
+) -> jboolean {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(tag_str) = read_optional_jstring(&mut env, &tag, MAX_JNI_LINK_BYTES) else {
+            return 0;
+        };
+        jboolean::from(bridge::has_draft_translation(&tag_str))
+    }))
+    .unwrap_or(0)
+}
+
+/// Returns a normalized ASCII `http://`/`https://` URL when `text` is a single safe web link (#53).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeSingleWebUrl<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    text: JString<'local>,
+) -> jstring {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(raw) = read_optional_jstring(&mut env, &text, MAX_JNI_LINK_BYTES) else {
+            return std::ptr::null_mut();
+        };
+        match bridge::single_web_url(&raw) {
+            Some(url) => to_jstring(&mut env, &url),
+            None => std::ptr::null_mut(),
+        }
+    }))
+    .unwrap_or(std::ptr::null_mut())
+}
+
+/// Encodes `https://totaldrop.app/r#<code>` as a JSON `TvQrGridDto` at EC level M (#29).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeQrForCodeJson<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    code: JString<'local>,
+) -> jstring {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(raw) = read_optional_jstring(&mut env, &code, MAX_JNI_LINK_BYTES) else {
+            return std::ptr::null_mut();
+        };
+        let dto = bridge::qr_for_code(&raw);
+        let json = serde_json::to_string(&dto).unwrap_or_default();
+        to_jstring(&mut env, &json)
+    }))
+    .unwrap_or(std::ptr::null_mut())
+}
+
+/// Records the active network's default IPv4 gateway (`null` clears it, #406).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeSetNetworkGateway<
+    'local,
+>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    gateway: JString<'local>,
+) {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        let parsed = read_optional_jstring(&mut env, &gateway, MAX_JNI_LINK_BYTES);
+        bridge::set_network_gateway(parsed.as_deref());
+    }));
+}
+
+/// Notifies active transfers that the system's default network changed (#32).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_totaldrop_tv_NativeTotalDropRustBridge_nativeNotifyNetworkChanged<
+    'local,
+>(
+    _env: JNIEnv<'local>,
+    _class: JClass<'local>,
+) {
+    let _ = catch_unwind(AssertUnwindSafe(bridge::notify_network_changed));
+}

@@ -53,7 +53,7 @@ class TvUiGuardTest {
         assertEquals("10 kB", formatSiBytes(9_950L, Locale.US))
         assertEquals("1.0 MB", formatSiBytes(999_500L, Locale.US))
         assertEquals("1.0 GB", formatSiBytes(999_500_000L, Locale.US))
-        assertEquals("9.2 PB", formatSiBytes(Long.MAX_VALUE, Locale.US))
+        assertEquals("9,223 PB", formatSiBytes(Long.MAX_VALUE, Locale.US))
         assertEquals("1,5 MB", formatSiBytes(1_500_000L, Locale.forLanguageTag("tr-TR")))
         assertEquals("0 B", formatSiBytes(-42L, Locale.US))
     }
@@ -65,7 +65,7 @@ class TvUiGuardTest {
         assertEquals(TvFormattedBytes(TvByteUnit.Mb, "1,5"), formatSiBytesParts(1_500_000L, Locale.forLanguageTag("tr-TR")))
         assertEquals(TvFormattedBytes(TvByteUnit.Gb, "1.0"), formatSiBytesParts(999_500_000L, Locale.US))
         assertEquals(TvFormattedBytes(TvByteUnit.Tb, "1.0"), formatSiBytesParts(999_500_000_000L, Locale.US))
-        assertEquals(TvFormattedBytes(TvByteUnit.Pb, "9.2"), formatSiBytesParts(Long.MAX_VALUE, Locale.US))
+        assertEquals(TvFormattedBytes(TvByteUnit.Pb, "9,223"), formatSiBytesParts(Long.MAX_VALUE, Locale.US))
 
         val customUnits = TvByteUnits(
             bytes = { "$it octets" },
@@ -80,7 +80,7 @@ class TvUiGuardTest {
         assertEquals("1,5 Mo", formatSiBytesLocalized(1_500_000L, customUnits, Locale.forLanguageTag("tr-TR")))
         assertEquals("1.0 Go", formatSiBytesLocalized(999_500_000L, customUnits, Locale.US))
         assertEquals("1.0 To", formatSiBytesLocalized(999_500_000_000L, customUnits, Locale.US))
-        assertEquals("9.2 Po", formatSiBytesLocalized(Long.MAX_VALUE, customUnits, Locale.US))
+        assertEquals("9,223 Po", formatSiBytesLocalized(Long.MAX_VALUE, customUnits, Locale.US))
     }
 
     @Test

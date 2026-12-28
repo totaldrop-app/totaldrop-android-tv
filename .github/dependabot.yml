@@ -3,24 +3,13 @@
 
 version: 2
 updates:
-  # Note: until repository cutover, upstream totaldrop-app/totaldrop remains authoritative
-  # for mirrored crates/ manifests on syncs.
-  - package-ecosystem: cargo
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    cooldown:
-      default-days: 3
-    groups:
-      rust-dependencies:
-        patterns: ["*"]
-    ignore:
-      # jni 0.22+ introduces breaking API changes (GlobalRef generics, EnvUnowned methods, bool returns).
-      # Track the migration in a dedicated PR; keep rustls unignored so security patch bumps remain visible
-      # (fix rustls::crypto::ring::default_provider deprecation upstream in totaldrop-core).
-      - dependency-name: "jni"
-        versions: [">= 0.22.0"]
+  # Cargo version updates are deferred until upstream totaldrop cutover completes:
+  # mirrored crates/ share their upstream source with totaldrop-app/totaldrop.
+  # Security advisories remain covered by CI cargo-deny and Dependabot alerts.
+  # When re-enabling cargo at cutover, ignore `jni >= 0.22.0` until its breaking
+  # API migration (GlobalRef generics, EnvUnowned methods, bool returns) lands
+  # in a dedicated PR, and keep rustls unignored so security patch bumps stay visible.
+  #
   - package-ecosystem: gradle
     directory: /ui-android-tv
     schedule:

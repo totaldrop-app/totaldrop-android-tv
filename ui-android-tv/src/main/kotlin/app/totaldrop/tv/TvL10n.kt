@@ -311,33 +311,52 @@ internal data class TvByteUnits(
     }
 }
 
+internal enum class TvByteUnit {
+    Bytes,
+    Kb,
+    Mb,
+    Gb,
+    Tb,
+    Pb,
+}
+
+internal data class TvFormattedBytes(
+    val unit: TvByteUnit,
+    val formattedValue: String,
+)
+
 /**
  * Exact `BigInteger`-based SI decimal byte formatter matching `totaldrop_l10n` and
  * `app/lib/ui/core/l10n.dart`: one decimal below 10 of a unit, whole numbers at 10+,
  * stepping to the next unit when rounded whole reaches 1000 (up to `PB`).
  */
-internal fun formatSiBytesLocalized(
+internal fun formatSiBytesParts(
     bytes: Long,
-    units: TvByteUnits,
     regionLocale: Locale = Locale.getDefault(Locale.Category.FORMAT),
-): String {
+): TvFormattedBytes {
     val safeBytes = bytes.coerceAtLeast(0L)
     if (safeBytes < 1000L) {
         val intFmt = NumberFormat.getIntegerInstance(regionLocale)
-        return units.bytes(intFmt.format(safeBytes))
+        return TvFormattedBytes(TvByteUnit.Bytes, intFmt.format(safeBytes))
     }
-    val templates = listOf(units.kb, units.mb, units.gb, units.tb, units.pb)
+    val units = listOf(
+        TvByteUnit.Kb,
+        TvByteUnit.Mb,
+        TvByteUnit.Gb,
+        TvByteUnit.Tb,
+        TvByteUnit.Pb,
+    )
     val thousand = BigInteger.valueOf(1000L)
     val ten = BigInteger.TEN
     val hundred = BigInteger.valueOf(100L)
     val two = BigInteger.valueOf(2L)
     var divisor = thousand
     val n = BigInteger.valueOf(safeBytes)
-    for (unit in templates.indices) {
+    for (unit in units.indices) {
         val half = divisor.divide(two)
         val tenths = n.multiply(ten).add(half).divide(divisor)
         val whole = n.add(half).divide(divisor)
-        if (whole < thousand || unit == templates.lastIndex) {
+        if (whole < thousand || unit == units.lastIndex) {
             val formatted = if (tenths < hundred) {
                 val nf = NumberFormat.getNumberInstance(regionLocale).apply {
                     minimumFractionDigits = 1
@@ -347,11 +366,27 @@ internal fun formatSiBytesLocalized(
             } else {
                 NumberFormat.getIntegerInstance(regionLocale).format(whole)
             }
-            return templates[unit](formatted)
+            return TvFormattedBytes(units[unit], formatted)
         }
         divisor = divisor.multiply(thousand)
     }
-    return units.pb(NumberFormat.getIntegerInstance(regionLocale).format(n))
+    return TvFormattedBytes(TvByteUnit.Pb, NumberFormat.getIntegerInstance(regionLocale).format(n))
+}
+
+internal fun formatSiBytesLocalized(
+    bytes: Long,
+    units: TvByteUnits,
+    regionLocale: Locale = Locale.getDefault(Locale.Category.FORMAT),
+): String {
+    val parts = formatSiBytesParts(bytes = bytes, regionLocale = regionLocale)
+    return when (parts.unit) {
+        TvByteUnit.Bytes -> units.bytes(parts.formattedValue)
+        TvByteUnit.Kb -> units.kb(parts.formattedValue)
+        TvByteUnit.Mb -> units.mb(parts.formattedValue)
+        TvByteUnit.Gb -> units.gb(parts.formattedValue)
+        TvByteUnit.Tb -> units.tb(parts.formattedValue)
+        TvByteUnit.Pb -> units.pb(parts.formattedValue)
+    }
 }
 
 @Composable
@@ -359,13 +394,14 @@ internal fun tvFormatBytes(
     bytes: Long,
     regionLocale: Locale = Locale.getDefault(Locale.Category.FORMAT),
 ): String {
-    val units = TvByteUnits(
-        bytes = { stringResource(R.string.size_bytes, it) },
-        kb = { stringResource(R.string.size_kb, it) },
-        mb = { stringResource(R.string.size_mb, it) },
-        gb = { stringResource(R.string.size_gb, it) },
-        tb = { stringResource(R.string.size_tb, it) },
-        pb = { stringResource(R.string.size_pb, it) },
-    )
-    return formatSiBytesLocalized(bytes = bytes, units = units, regionLocale = regionLocale)
+    val parts = formatSiBytesParts(bytes = bytes, regionLocale = regionLocale)
+    val resId = when (parts.unit) {
+        TvByteUnit.Bytes -> R.string.size_bytes
+        TvByteUnit.Kb -> R.string.size_kb
+        TvByteUnit.Mb -> R.string.size_mb
+        TvByteUnit.Gb -> R.string.size_gb
+        TvByteUnit.Tb -> R.string.size_tb
+        TvByteUnit.Pb -> R.string.size_pb
+    }
+    return stringResource(resId, parts.formattedValue)
 }

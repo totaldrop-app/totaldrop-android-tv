@@ -59,6 +59,31 @@ class TvUiGuardTest {
     }
 
     @Test
+    fun `formatSiBytesParts and formatSiBytesLocalized map every unit cleanly`() {
+        assertEquals(TvFormattedBytes(TvByteUnit.Bytes, "0"), formatSiBytesParts(0L, Locale.US))
+        assertEquals(TvFormattedBytes(TvByteUnit.Kb, "1.0"), formatSiBytesParts(1_000L, Locale.US))
+        assertEquals(TvFormattedBytes(TvByteUnit.Mb, "1,5"), formatSiBytesParts(1_500_000L, Locale.forLanguageTag("tr-TR")))
+        assertEquals(TvFormattedBytes(TvByteUnit.Gb, "1.0"), formatSiBytesParts(999_500_000L, Locale.US))
+        assertEquals(TvFormattedBytes(TvByteUnit.Tb, "1.0"), formatSiBytesParts(999_500_000_000L, Locale.US))
+        assertEquals(TvFormattedBytes(TvByteUnit.Pb, "9.2"), formatSiBytesParts(Long.MAX_VALUE, Locale.US))
+
+        val customUnits = TvByteUnits(
+            bytes = { "$it octets" },
+            kb = { "$it ko" },
+            mb = { "$it Mo" },
+            gb = { "$it Go" },
+            tb = { "$it To" },
+            pb = { "$it Po" },
+        )
+        assertEquals("42 octets", formatSiBytesLocalized(42L, customUnits, Locale.US))
+        assertEquals("1.0 ko", formatSiBytesLocalized(1_000L, customUnits, Locale.US))
+        assertEquals("1,5 Mo", formatSiBytesLocalized(1_500_000L, customUnits, Locale.forLanguageTag("tr-TR")))
+        assertEquals("1.0 Go", formatSiBytesLocalized(999_500_000L, customUnits, Locale.US))
+        assertEquals("1.0 To", formatSiBytesLocalized(999_500_000_000L, customUnits, Locale.US))
+        assertEquals("9.2 Po", formatSiBytesLocalized(Long.MAX_VALUE, customUnits, Locale.US))
+    }
+
+    @Test
     fun `firstStrongDirection follows UAX 9 P2-P3 outside isolate spans`() {
         assertEquals(TvTextDir.Ltr, firstStrongDirection(""))
         assertEquals(TvTextDir.Ltr, firstStrongDirection("12345.pdf"))

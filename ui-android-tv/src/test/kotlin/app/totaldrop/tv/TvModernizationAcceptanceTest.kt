@@ -23,12 +23,12 @@ class TvModernizationAcceptanceTest {
     }
 
     @Test
-    fun `tv build gradle pins compileSdk 37 and targetSdk 36 with minSdk 31`() {
+    fun `tv build gradle pins compileSdk 37_1 and targetSdk 36 with minSdk 31`() {
         val buildFile = resolveTvModuleFile("build.gradle.kts")
         assertTrue("Expected TV build.gradle.kts at ${buildFile.absolutePath}", buildFile.isFile)
         val text = buildFile.readText()
 
-        assertTrue("compileSdk must be 37", text.contains("compileSdk = 37"))
+        assertTrue("compileSdk must be 37.1", text.contains("version = release(37)") && text.contains("minorApiLevel = 1"))
         assertTrue("targetSdk must be 36", text.contains("targetSdk = 36"))
         assertTrue("minSdk must be 31", text.contains("minSdk = 31"))
         assertTrue("useLegacyPackaging must be false", text.contains("useLegacyPackaging = false"))

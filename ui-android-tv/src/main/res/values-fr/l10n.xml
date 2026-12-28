@@ -70,6 +70,31 @@
     <string name="send_text_hint">Saisissez ou collez le texte à envoyer</string>
     <string name="send_text_too_long">Un texte peut faire au plus %1$s. Envoyez un texte plus long sous forme de fichier.</string>
     <string name="send_text_done">Le texte est arrivé intact.</string>
+    <string name="send_waiting_accept">Vérifiez les mots, puis attendez que le destinataire accepte.</string>
+    <string name="cancel_transfer_title">Arrêter ce transfert ?</string>
+    <string name="cancel_transfer_body">L\'autre appareil sera informé de l\'arrêt du transfert.</string>
+    <string name="keep_going">Continuer</string>
+    <string name="draft_translation">Cette traduction est en cours de relecture. Aidez à l\'améliorer sur GitHub.</string>
+    <string name="more_info">Détails</string>
+    <string name="technical_detail">Message technique en anglais, à joindre quand vous signalez un problème :</string>
+    <string name="settings">Paramètres</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_about_body">TotalDrop est gratuit et open source, financé par des dons. Sous licence GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_privacy_body">Le serveur de rendez-vous, le serveur relais et le serveur STUN de Cloudflare voient votre adresse IP, tout comme l\'autre appareil lors d\'une connexion directe (sauf si le mode confidentialité est activé). Aucun d\'eux ne voit les noms de fichiers, leur contenu ni les clés. Nos serveurs ne conservent eux-mêmes aucun journal, mais Cloudflare, qui les fait fonctionner, conserve un échantillon des requêtes avec les adresses IP pendant au moins 31 jours. Les fichiers passent directement d\'un appareil à l\'autre quand c\'est possible, sinon par le serveur relais ; ils sont chiffrés de bout en bout dans les deux cas.</string>
+    <string name="settings_save">Enregistrer</string>
+    <string name="settings_server">Serveur de rendez-vous</string>
+    <string name="settings_server_help">Aide deux appareils ayant le même code à se trouver. Il ne voit jamais vos fichiers ni vos clés.</string>
+    <string name="settings_server_invalid">Doit commencer par wss://</string>
+    <string name="settings_server_reset">Utiliser le serveur par défaut</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_words_english">Les codes et les mots de vérification restent en anglais dans toutes les langues, pour que deux appareils réglés dans des langues différentes affichent les mêmes mots.</string>
+    <string name="size_bytes">%1$s o</string>
+    <string name="size_kb">%1$s ko</string>
+    <string name="size_mb">%1$s Mo</string>
+    <string name="size_gb">%1$s Go</string>
+    <string name="size_tb">%1$s To</string>
+    <string name="size_pb">%1$s Po</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -106,4 +131,10 @@
     <string name="cause_not_found">Un fichier ou un dossier est introuvable. Il a peut-être été déplacé ou supprimé.</string>
     <string name="cause_read_only">Le dossier se trouve sur un disque où l\'on ne peut pas écrire.</string>
     <string name="cause_file_changed">Un fichier a changé pendant son envoi. Renvoyez-le une fois enregistré.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

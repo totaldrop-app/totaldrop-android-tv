@@ -64,6 +64,31 @@
     <string name="send_text_hint">Πληκτρολογήστε ή επικολλήστε το κείμενο προς αποστολή</string>
     <string name="send_text_too_long">Ένα κείμενο μπορεί να είναι έως %1$s. Στείλτε ένα μεγαλύτερο ως αρχείο.</string>
     <string name="send_text_done">Το κείμενο έφτασε ακέραιο.</string>
+    <string name="send_waiting_accept">Ελέγξτε τις λέξεις και περιμένετε να αποδεχτεί ο παραλήπτης.</string>
+    <string name="cancel_transfer_title">Διακοπή της μεταφοράς;</string>
+    <string name="cancel_transfer_body">Η άλλη πλευρά θα ενημερωθεί ότι η μεταφορά διακόπηκε.</string>
+    <string name="keep_going">Συνέχεια</string>
+    <string name="draft_translation">Αυτή η μετάφραση βρίσκεται υπό έλεγχο. Βοηθήστε να βελτιωθεί στο GitHub.</string>
+    <string name="more_info">Λεπτομέρειες</string>
+    <string name="technical_detail">Τεχνικό μήνυμα στα αγγλικά, για να το επισυνάψετε όταν αναφέρετε ένα πρόβλημα:</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="settings_about">Πληροφορίες</string>
+    <string name="settings_about_body">Το TotalDrop είναι δωρεάν και ανοιχτού κώδικα, με χρηματοδότηση από δωρεές. Άδεια: GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Απόρρητο</string>
+    <string name="settings_privacy_body">Ο διακομιστής συνάντησης, ο διακομιστής αναμετάδοσης και ο διακομιστής STUN της Cloudflare βλέπουν τη διεύθυνση IP σας, όπως και η άλλη συσκευή όταν συνδέεστε απευθείας (εκτός αν η λειτουργία απορρήτου είναι ενεργή). Κανένας τους δεν βλέπει ονόματα αρχείων, περιεχόμενο ή κλειδιά. Οι διακομιστές μας δεν κρατούν δικά τους αρχεία καταγραφής, αλλά η Cloudflare, που τους λειτουργεί, κρατά ένα δείγμα των αιτημάτων με διευθύνσεις IP για τουλάχιστον 31 ημέρες. Τα αρχεία πηγαίνουν απευθείας μεταξύ των συσκευών όταν είναι δυνατό, αλλιώς μέσω του διακομιστή αναμετάδοσης· σε κάθε περίπτωση είναι κρυπτογραφημένα από άκρο σε άκρο.</string>
+    <string name="settings_save">Αποθήκευση</string>
+    <string name="settings_server">Διακομιστής συνάντησης</string>
+    <string name="settings_server_help">Βοηθά δύο συσκευές με τον ίδιο κωδικό να βρουν η μία την άλλη. Δεν βλέπει ποτέ τα αρχεία ή τα κλειδιά σας.</string>
+    <string name="settings_server_invalid">Πρέπει να ξεκινά με wss://</string>
+    <string name="settings_server_reset">Χρήση προεπιλογής</string>
+    <string name="settings_version">Έκδοση %1$s</string>
+    <string name="settings_words_english">Οι κωδικοί και οι λέξεις επαλήθευσης είναι πάντα στα αγγλικά, ώστε δύο συσκευές σε διαφορετικές γλώσσες να δείχνουν τις ίδιες λέξεις.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">Ένα αρχείο ή φάκελος δεν βρέθηκε. Ίσως μετακινήθηκε ή διαγράφηκε.</string>
     <string name="cause_read_only">Ο φάκελος βρίσκεται σε δίσκο όπου δεν μπορεί να γίνει εγγραφή.</string>
     <string name="cause_file_changed">Ένα αρχείο άλλαξε ενώ στελνόταν. Στείλτε το ξανά αφού αποθηκευτεί.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

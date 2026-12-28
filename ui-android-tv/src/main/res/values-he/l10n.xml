@@ -70,6 +70,31 @@
     <string name="send_text_hint">הקלידו או הדביקו את הטקסט לשליחה</string>
     <string name="send_text_too_long">טקסט יכול להיות לכל היותר %1$s. טקסט ארוך יותר שלחו כקובץ.</string>
     <string name="send_text_done">הטקסט הגיע בשלמותו.</string>
+    <string name="send_waiting_accept">יש לבדוק את המילים, ואז להמתין שהנמען יאשר.</string>
+    <string name="cancel_transfer_title">לעצור את ההעברה הזו?</string>
+    <string name="cancel_transfer_body">הצד השני יקבל הודעה שההעברה נעצרה.</string>
+    <string name="keep_going">המשך</string>
+    <string name="draft_translation">התרגום הזה נמצא בבדיקה. אפשר לעזור לשפר אותו ב־GitHub.</string>
+    <string name="more_info">פרטים</string>
+    <string name="technical_detail">הודעה טכנית באנגלית, לצירוף כשמדווחים על בעיה:</string>
+    <string name="settings">הגדרות</string>
+    <string name="settings_about">אודות</string>
+    <string name="settings_about_body">TotalDrop חינמי וקוד פתוח, וממומן מתרומות. ברישיון GPL-3.0-or-later.</string>
+    <string name="settings_privacy">פרטיות</string>
+    <string name="settings_privacy_body">שרת המפגש, שרת הממסר ושרת ה־STUN של Cloudflare רואים את כתובת ה־IP שלך, וכך גם המכשיר השני כשמתחברים ישירות (אלא אם מצב פרטיות פועל). אף אחד מהם לא רואה שמות קבצים, תוכן או מפתחות. השרתים שלנו לא שומרים יומנים משלהם, אבל Cloudflare, שמפעילה אותם, שומרת מדגם של הבקשות עם כתובות ה־IP למשך 31 ימים לפחות. הקבצים עוברים ישירות בין המכשירים כשאפשר, ואחרת דרך שרת הממסר; בכל מקרה הם מוצפנים מקצה לקצה.</string>
+    <string name="settings_save">שמירה</string>
+    <string name="settings_server">שרת מפגש</string>
+    <string name="settings_server_help">עוזר לשני מכשירים עם אותו קוד למצוא זה את זה. הוא לעולם לא רואה את הקבצים או המפתחות שלך.</string>
+    <string name="settings_server_invalid">הכתובת חייבת להתחיל ב־wss://</string>
+    <string name="settings_server_reset">שימוש בברירת המחדל</string>
+    <string name="settings_version">גרסה %1$s</string>
+    <string name="settings_words_english">קודים ומילות אימות נשארים באנגלית בכל שפה, כדי ששני מכשירים בשפות שונות יציגו את אותן מילים.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -106,4 +131,10 @@
     <string name="cause_not_found">קובץ או תיקייה לא נמצאו. ייתכן שהם הועברו או נמחקו.</string>
     <string name="cause_read_only">התיקייה נמצאת בדיסק שאי אפשר לכתוב אליו.</string>
     <string name="cause_file_changed">קובץ השתנה בזמן השליחה. יש לשלוח אותו שוב אחרי שיישמר.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

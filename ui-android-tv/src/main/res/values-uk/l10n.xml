@@ -74,6 +74,31 @@
     <string name="send_text_hint">Введіть або вставте текст для надсилання</string>
     <string name="send_text_too_long">Текст може займати щонайбільше %1$s. Довший надішліть файлом.</string>
     <string name="send_text_done">Текст надійшов цілим.</string>
+    <string name="send_waiting_accept">Звірте слова й зачекайте, поки отримувач прийме файли.</string>
+    <string name="cancel_transfer_title">Зупинити передачу?</string>
+    <string name="cancel_transfer_body">Іншій стороні повідомлять, що передачу зупинено.</string>
+    <string name="keep_going">Продовжити</string>
+    <string name="draft_translation">Цей переклад перевіряється. Допоможіть покращити його на GitHub.</string>
+    <string name="more_info">Докладніше</string>
+    <string name="technical_detail">Технічне повідомлення англійською, щоб додати його, коли повідомляєте про проблему:</string>
+    <string name="settings">Налаштування</string>
+    <string name="settings_about">Про застосунок</string>
+    <string name="settings_about_body">TotalDrop — безкоштовний застосунок з відкритим кодом, який існує на пожертви. Ліцензія GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Конфіденційність</string>
+    <string name="settings_privacy_body">Сервер зустрічі, ретранслятор і STUN-сервер Cloudflare бачать вашу IP-адресу, як і інший пристрій під час прямого з\'єднання (якщо не ввімкнено режим конфіденційності). Ніхто з них не бачить назв файлів, їхнього вмісту чи ключів. Наші сервери не ведуть власних журналів, але Cloudflare, який їх обслуговує, зберігає вибірку запитів з IP-адресами щонайменше 31 день. Файли йдуть напряму між пристроями, коли це можливо, а інакше через ретранслятор; в обох випадках вони наскрізно зашифровані.</string>
+    <string name="settings_save">Зберегти</string>
+    <string name="settings_server">Сервер зустрічі</string>
+    <string name="settings_server_help">Допомагає двом пристроям з однаковим кодом знайти одне одного. Він ніколи не бачить ваших файлів і ключів.</string>
+    <string name="settings_server_invalid">Має починатися з wss://</string>
+    <string name="settings_server_reset">Використовувати типовий</string>
+    <string name="settings_version">Версія %1$s</string>
+    <string name="settings_words_english">Коди та слова перевірки завжди англійською, щоб два пристрої з різними мовами показували однакові слова.</string>
+    <string name="size_bytes">%1$s Б</string>
+    <string name="size_kb">%1$s кБ</string>
+    <string name="size_mb">%1$s МБ</string>
+    <string name="size_gb">%1$s ГБ</string>
+    <string name="size_tb">%1$s ТБ</string>
+    <string name="size_pb">%1$s ПБ</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -110,4 +135,10 @@
     <string name="cause_not_found">Файл або теку не знайдено. Можливо, їх перемістили або видалили.</string>
     <string name="cause_read_only">Тека розташована на диску, на який не можна записувати.</string>
     <string name="cause_file_changed">Файл змінився під час надсилання. Надішліть його знову після збереження.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

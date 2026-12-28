@@ -3,4 +3,38 @@
      SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="app_name">TotalDrop TV</string>
+
+    <!-- TV-specific strings not present in shared l10n/app ARB catalogs -->
+    <string name="tv_receive_quick_digits">D-Pad Quick Prefix Digits</string>
+    <string name="tv_receive_hyphen">Hyphen (-)</string>
+    <string name="tv_receive_backspace">Backspace</string>
+    <string name="tv_receive_clear">Clear</string>
+    <string name="tv_receive_connecting_body">Negotiating end-to-end encrypted CPace + ML-KEM-768 session.</string>
+    <string name="tv_receive_declining_title">Declining Offer…</string>
+    <string name="tv_receive_declining_body">Notifying the sender and closing the encrypted session.</string>
+    <string name="tv_receive_show_text">Show Text</string>
+    <string name="tv_receive_text_hidden">Note: hidden control or direction characters were revealed as &lt;U+XXXX&gt;.</string>
+    <string name="tv_receive_text_shortened">Note: showing the first 16,384 characters on screen.</string>
+    <plurals name="tv_receive_folders">
+        <item quantity="one">%1$,d folder</item>
+        <item quantity="other">%1$,d folders</item>
+    </plurals>
+    <string name="tv_receive_saved_files">Saved items</string>
+    <string name="tv_receive_qr_title">Send from Your Phone</string>
+    <string name="tv_receive_qr_a11y">QR code for https://totaldrop.app</string>
+    <string name="tv_receive_qr_steps">1. Open TotalDrop on your phone or visit totaldrop.app.\n2. Choose Send and pick files or text.\n3. Enter the 2-word code on the left and check the 4 verification words.</string>
+    <string name="tv_receive_slot_word_one">word-one</string>
+    <string name="tv_receive_slot_word_two">word-two</string>
+    <string name="tv_theme_label">Appearance</string>
+    <string name="tv_theme_dark">Dark</string>
+    <string name="tv_theme_light">Light</string>
+    <string name="tv_theme_auto">Auto</string>
+    <string name="tv_settings_privacy_enable_title">Enable relay-only privacy mode?</string>
+    <string name="tv_settings_privacy_enable_body">Your IP address stays hidden from the other device and router port mapping is turned off. Transfers go through the encrypted relay, which may be slower and subject to hosted relay size limits.</string>
+    <string name="tv_settings_privacy_enable_confirm">Enable</string>
+    <string name="tv_settings_on">On</string>
+    <string name="tv_settings_off">Off</string>
+    <string name="tv_settings_saved">Settings saved.</string>
+    <string name="tv_hide_details">Hide details</string>
+    <string name="tv_received_text_label">Received text</string>
 </resources>

@@ -64,6 +64,31 @@
     <string name="send_text_hint">Kirjoita tai liitä lähetettävä teksti</string>
     <string name="send_text_too_long">Teksti saa olla enintään %1$s. Lähetä pidempi teksti tiedostona.</string>
     <string name="send_text_done">Teksti saapui ehjänä.</string>
+    <string name="send_waiting_accept">Tarkista sanat ja odota, että vastaanottaja hyväksyy.</string>
+    <string name="cancel_transfer_title">Lopetetaanko siirto?</string>
+    <string name="cancel_transfer_body">Toiselle osapuolelle kerrotaan, että siirto lopetettiin.</string>
+    <string name="keep_going">Jatka</string>
+    <string name="draft_translation">Tätä käännöstä tarkistetaan. Auta parantamaan sitä GitHubissa.</string>
+    <string name="more_info">Lisätiedot</string>
+    <string name="technical_detail">Tekninen viesti englanniksi, liitettäväksi ongelmasta ilmoittaessa:</string>
+    <string name="settings">Asetukset</string>
+    <string name="settings_about">Tietoja</string>
+    <string name="settings_about_body">TotalDrop on ilmainen ja avointa lähdekoodia, ja se rahoitetaan lahjoituksilla. Lisenssi: GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Yksityisyys</string>
+    <string name="settings_privacy_body">Kohtauspalvelin, välityspalvelin ja Cloudflaren STUN-palvelin näkevät IP-osoitteesi, ja niin näkee myös toinen laite, kun yhdistätte suoraan (ellei yksityisyystila ole käytössä). Mikään niistä ei näe tiedostojen nimiä, sisältöä tai avaimia. Palvelimemme eivät itse tallenna lokeja, mutta niitä ylläpitävä Cloudflare säilyttää otoksen pyynnöistä IP-osoitteineen vähintään 31 päivää. Tiedostot kulkevat suoraan laitteiden välillä aina kun mahdollista, muuten välityspalvelimen kautta; ne ovat päästä päähän salattuja kummassakin tapauksessa.</string>
+    <string name="settings_save">Tallenna</string>
+    <string name="settings_server">Kohtauspalvelin</string>
+    <string name="settings_server_help">Auttaa kahta saman koodin laitetta löytämään toisensa. Se ei koskaan näe tiedostojasi tai avaimiasi.</string>
+    <string name="settings_server_invalid">Alun on oltava wss://</string>
+    <string name="settings_server_reset">Käytä oletusta</string>
+    <string name="settings_version">Versio %1$s</string>
+    <string name="settings_words_english">Koodit ja tarkistussanat ovat aina englanniksi, jotta eri kielille asetetut laitteet näyttävät samat sanat.</string>
+    <string name="size_bytes">%1$s t</string>
+    <string name="size_kb">%1$s kt</string>
+    <string name="size_mb">%1$s Mt</string>
+    <string name="size_gb">%1$s Gt</string>
+    <string name="size_tb">%1$s Tt</string>
+    <string name="size_pb">%1$s Pt</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">Tiedostoa tai kansiota ei löytynyt. Se on ehkä siirretty tai poistettu.</string>
     <string name="cause_read_only">Kansio on levyllä, jolle ei voi kirjoittaa.</string>
     <string name="cause_file_changed">Tiedosto muuttui lähetyksen aikana. Lähetä se uudelleen, kun se on tallennettu.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

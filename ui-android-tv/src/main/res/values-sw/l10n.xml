@@ -63,6 +63,31 @@
     <string name="send_text_hint">Andika au bandika maandishi ya kutuma</string>
     <string name="send_text_too_long">Maandishi yanaweza kuwa hadi %1$s tu. Tuma maandishi marefu zaidi kama faili.</string>
     <string name="send_text_done">Maandishi yamefika yakiwa kamili.</string>
+    <string name="send_waiting_accept">Linganisha maneno, kisha subiri mpokeaji akubali.</string>
+    <string name="cancel_transfer_title">Simamisha uhamishaji huu?</string>
+    <string name="cancel_transfer_body">Upande mwingine utaarifiwa kuwa uhamishaji umesimamishwa.</string>
+    <string name="keep_going">Endelea</string>
+    <string name="draft_translation">Tafsiri hii inakaguliwa. Saidia kuiboresha kwenye GitHub.</string>
+    <string name="more_info">Maelezo</string>
+    <string name="technical_detail">Ujumbe wa kiufundi kwa Kiingereza, wa kuambatisha unaporipoti tatizo:</string>
+    <string name="settings">Mipangilio</string>
+    <string name="settings_about">Kuhusu</string>
+    <string name="settings_about_body">TotalDrop ni bure na ya chanzo huria, inayofadhiliwa kwa michango. Leseni GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Faragha</string>
+    <string name="settings_privacy_body">Seva ya kukutanisha, seva ya kati na seva ya STUN ya Cloudflare huona anwani yako ya IP, na kifaa kingine pia huiona mnapounganishwa moja kwa moja (isipokuwa hali ya faragha imewashwa). Hakuna kati yao anayeona majina ya faili, maudhui au funguo. Seva zetu hazihifadhi kumbukumbu zao zenyewe, lakini Cloudflare, inayoziendesha, huhifadhi sampuli ya maombi pamoja na anwani za IP kwa angalau siku 31. Faili husafiri moja kwa moja kati ya vifaa inapowezekana, vinginevyo kupitia seva ya kati; kwa njia zote mbili zimesimbwa fiche kutoka mwanzo hadi mwisho.</string>
+    <string name="settings_save">Hifadhi</string>
+    <string name="settings_server">Seva ya kukutanisha</string>
+    <string name="settings_server_help">Husaidia vifaa viwili vyenye msimbo mmoja kupatana. Haioni kamwe faili au funguo zako.</string>
+    <string name="settings_server_invalid">Lazima ianze na wss://</string>
+    <string name="settings_server_reset">Tumia chaguomsingi</string>
+    <string name="settings_version">Toleo %1$s</string>
+    <string name="settings_words_english">Misimbo na maneno ya uthibitisho huwa kwa Kiingereza katika kila lugha, ili vifaa viwili vyenye lugha tofauti vionyeshe maneno yale yale.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -99,4 +124,10 @@
     <string name="cause_not_found">Faili au folda haikupatikana. Huenda ilihamishwa au kufutwa.</string>
     <string name="cause_read_only">Folda iko kwenye diski isiyoweza kuandikwa.</string>
     <string name="cause_file_changed">Faili ilibadilika ilipokuwa ikitumwa. Itume tena baada ya kuihifadhi.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

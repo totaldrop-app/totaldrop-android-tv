@@ -70,6 +70,31 @@
     <string name="send_text_hint">Digite ou cole o texto que deseja enviar</string>
     <string name="send_text_too_long">Um texto pode ter no máximo %1$s. Envie um texto maior como arquivo.</string>
     <string name="send_text_done">O texto chegou íntegro.</string>
+    <string name="send_waiting_accept">Confira as palavras e aguarde o destinatário aceitar.</string>
+    <string name="cancel_transfer_title">Parar esta transferência?</string>
+    <string name="cancel_transfer_body">O outro lado será avisado de que a transferência parou.</string>
+    <string name="keep_going">Continuar</string>
+    <string name="draft_translation">Esta tradução está em revisão. Ajude a melhorá-la no GitHub.</string>
+    <string name="more_info">Detalhes</string>
+    <string name="technical_detail">Mensagem técnica em inglês, para incluir ao relatar um problema:</string>
+    <string name="settings">Configurações</string>
+    <string name="settings_about">Sobre</string>
+    <string name="settings_about_body">O TotalDrop é gratuito e de código aberto, mantido por doações. Licença GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Privacidade</string>
+    <string name="settings_privacy_body">O servidor de encontro, o servidor de retransmissão e o servidor STUN da Cloudflare veem seu endereço IP, e o outro dispositivo também vê quando vocês se conectam diretamente (a menos que o modo de privacidade esteja ativado). Nenhum deles vê nomes de arquivos, conteúdos ou chaves. Nossos servidores não guardam registros próprios, mas a Cloudflare, que os opera, guarda uma amostra das solicitações com endereços IP por pelo menos 31 dias. Os arquivos vão diretamente entre os dispositivos quando possível; caso contrário, passam pelo servidor de retransmissão. Nos dois casos, têm criptografia de ponta a ponta.</string>
+    <string name="settings_save">Salvar</string>
+    <string name="settings_server">Servidor de encontro</string>
+    <string name="settings_server_help">Ajuda dois dispositivos com o mesmo código a se encontrarem. Ele nunca vê seus arquivos nem suas chaves.</string>
+    <string name="settings_server_invalid">Precisa começar com wss://</string>
+    <string name="settings_server_reset">Usar o padrão</string>
+    <string name="settings_version">Versão %1$s</string>
+    <string name="settings_words_english">Códigos e palavras de verificação ficam sempre em inglês, para que dois dispositivos em idiomas diferentes mostrem as mesmas palavras.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -106,4 +131,10 @@
     <string name="cause_not_found">Um arquivo ou pasta não foi encontrado. Ele pode ter sido movido ou excluído.</string>
     <string name="cause_read_only">A pasta está em um disco em que não é possível gravar.</string>
     <string name="cause_file_changed">Um arquivo mudou enquanto era enviado. Envie de novo depois de salvá-lo.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

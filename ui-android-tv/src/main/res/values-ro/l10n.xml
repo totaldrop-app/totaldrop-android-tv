@@ -70,6 +70,31 @@
     <string name="send_text_hint">Scrieți sau lipiți textul de trimis</string>
     <string name="send_text_too_long">Un text poate avea cel mult %1$s. Trimiteți un text mai lung ca fișier.</string>
     <string name="send_text_done">Textul a ajuns întreg.</string>
+    <string name="send_waiting_accept">Verificați cuvintele, apoi așteptați ca destinatarul să accepte.</string>
+    <string name="cancel_transfer_title">Opriți acest transfer?</string>
+    <string name="cancel_transfer_body">Cealaltă parte va fi anunțată că transferul s-a oprit.</string>
+    <string name="keep_going">Continuă</string>
+    <string name="draft_translation">Această traducere este în curs de revizuire. Ajutați la îmbunătățirea ei pe GitHub.</string>
+    <string name="more_info">Detalii</string>
+    <string name="technical_detail">Mesaj tehnic în engleză, de inclus când raportezi o problemă:</string>
+    <string name="settings">Setări</string>
+    <string name="settings_about">Despre</string>
+    <string name="settings_about_body">TotalDrop este gratuit și open source, finanțat din donații. Licență GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Confidențialitate</string>
+    <string name="settings_privacy_body">Serverul de întâlnire, serverul releu și serverul STUN al Cloudflare vă văd adresa IP, la fel și celălalt dispozitiv când vă conectați direct (dacă modul de confidențialitate nu este activat). Niciunul nu vede numele fișierelor, conținutul sau cheile. Serverele noastre nu păstrează jurnale proprii, dar Cloudflare, care le operează, păstrează un eșantion al cererilor, cu adresele IP, timp de cel puțin 31 de zile. Fișierele merg direct între dispozitive când se poate, altfel prin serverul releu; în ambele cazuri sunt criptate end-to-end.</string>
+    <string name="settings_save">Salvează</string>
+    <string name="settings_server">Server de întâlnire</string>
+    <string name="settings_server_help">Ajută două dispozitive cu același cod să se găsească. Nu vede niciodată fișierele sau cheile dvs.</string>
+    <string name="settings_server_invalid">Trebuie să înceapă cu wss://</string>
+    <string name="settings_server_reset">Folosește serverul implicit</string>
+    <string name="settings_version">Versiunea %1$s</string>
+    <string name="settings_words_english">Codurile și cuvintele de verificare sunt mereu în engleză, ca două dispozitive în limbi diferite să arate aceleași cuvinte.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -106,4 +131,10 @@
     <string name="cause_not_found">Un fișier sau un dosar nu a fost găsit. Poate a fost mutat sau șters.</string>
     <string name="cause_read_only">Dosarul se află pe un disc pe care nu se poate scrie.</string>
     <string name="cause_file_changed">Un fișier s-a schimbat în timp ce era trimis. Trimite-l din nou după ce este salvat.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

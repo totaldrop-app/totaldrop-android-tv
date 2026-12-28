@@ -66,6 +66,31 @@
     <string name="send_text_hint">بھیجنے کے لیے متن لکھیں یا پیسٹ کریں</string>
     <string name="send_text_too_long">متن زیادہ سے زیادہ %1$s کا ہو سکتا ہے۔ لمبا متن فائل کے طور پر بھیجیں۔</string>
     <string name="send_text_done">متن مکمل پہنچ گیا۔</string>
+    <string name="send_waiting_accept">الفاظ چیک کریں، پھر وصول کنندہ کے قبول کرنے کا انتظار کریں۔</string>
+    <string name="cancel_transfer_title">یہ منتقلی روک دیں؟</string>
+    <string name="cancel_transfer_body">دوسری طرف کو بتا دیا جائے گا کہ منتقلی روک دی گئی۔</string>
+    <string name="keep_going">جاری رکھیں</string>
+    <string name="draft_translation">اس ترجمے کا جائزہ لیا جا رہا ہے۔ GitHub پر اسے بہتر بنانے میں مدد کریں۔</string>
+    <string name="more_info">تفصیلات</string>
+    <string name="technical_detail">انگریزی میں تکنیکی پیغام، مسئلے کی اطلاع دیتے وقت شامل کرنے کے لیے:</string>
+    <string name="settings">ترتیبات</string>
+    <string name="settings_about">تعارف</string>
+    <string name="settings_about_body">TotalDrop مفت اور اوپن سورس ہے، اور عطیات سے چلتا ہے۔ لائسنس GPL-3.0-or-later۔</string>
+    <string name="settings_privacy">رازداری</string>
+    <string name="settings_privacy_body">رابطہ سرور، ریلے اور Cloudflare کا STUN سرور آپ کا IP پتہ دیکھتے ہیں، اور براہ راست منسلک ہونے پر دوسرا آلہ بھی دیکھتا ہے (جب تک رازداری موڈ آن نہ ہو)۔ ان میں سے کوئی بھی فائلوں کے نام، مواد یا کلیدیں نہیں دیکھتا۔ ہمارے سرور اپنا کوئی لاگ نہیں رکھتے، لیکن انہیں چلانے والا Cloudflare IP پتوں کے ساتھ درخواستوں کا ایک نمونہ کم از کم 31 دن رکھتا ہے۔ جب ممکن ہو فائلیں براہ راست آلات کے درمیان جاتی ہیں، ورنہ ریلے کے ذریعے؛ دونوں صورتوں میں وہ اینڈ ٹو اینڈ انکرپٹڈ ہوتی ہیں۔</string>
+    <string name="settings_save">محفوظ کریں</string>
+    <string name="settings_server">رابطہ سرور</string>
+    <string name="settings_server_help">ایک ہی کوڈ والے دو آلات کو ایک دوسرے کو ڈھونڈنے میں مدد دیتا ہے۔ یہ کبھی آپ کی فائلیں یا کلیدیں نہیں دیکھتا۔</string>
+    <string name="settings_server_invalid">wss:// سے شروع ہونا چاہیے</string>
+    <string name="settings_server_reset">ڈیفالٹ استعمال کریں</string>
+    <string name="settings_version">ورژن %1$s</string>
+    <string name="settings_words_english">کوڈ اور تصدیقی الفاظ ہر زبان میں انگریزی میں رہتے ہیں، تاکہ مختلف زبانوں والے دو آلات ایک جیسے الفاظ دکھائیں۔</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -102,4 +127,10 @@
     <string name="cause_not_found">کوئی فائل یا فولڈر نہیں ملا۔ ہو سکتا ہے اسے منتقل یا حذف کر دیا گیا ہو۔</string>
     <string name="cause_read_only">فولڈر ایسی ڈسک پر ہے جس پر لکھا نہیں جا سکتا۔</string>
     <string name="cause_file_changed">بھیجتے وقت ایک فائل بدل گئی۔ محفوظ کرنے کے بعد اسے دوبارہ بھیجیں۔</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

@@ -898,33 +898,23 @@ fun computeFloorPercent(
 }
 
 /**
- * Formats byte counts in SI decimal units matching `totaldrop_l10n::Strings::bytes`.
+ * Formats byte counts in SI decimal units matching `totaldrop_l10n::Strings::bytes`
+ * and upstream `app/lib/ui/core/l10n.dart`: uses `BigInteger` arithmetic so rounding
+ * never overflows or loses precision near unit boundaries.
  */
-fun formatSiBytes(bytes: Long, regionLocale: Locale = Locale.getDefault(Locale.Category.FORMAT)): String {
-    if (bytes < 1000L) return "$bytes B"
-    val units = arrayOf("kB", "MB", "GB", "TB")
-    var value = bytes.toDouble() / 1000.0
-    var unitIndex = 0
-    while (value >= 999.5 && unitIndex < units.lastIndex) {
-        value /= 1000.0
-        unitIndex++
-    }
-    val nf = NumberFormat.getNumberInstance(regionLocale).apply {
-        if (value < 10.0) {
-            minimumFractionDigits = 1
-            maximumFractionDigits = 1
-        } else {
-            minimumFractionDigits = 0
-            maximumFractionDigits = 0
-        }
-    }
-    return "${nf.format(value)} ${units[unitIndex]}"
-}
+fun formatSiBytes(
+    bytes: Long,
+    regionLocale: Locale = Locale.getDefault(Locale.Category.FORMAT),
+): String = formatSiBytesLocalized(
+    bytes = bytes,
+    units = TvByteUnits.ENGLISH_FALLBACK,
+    regionLocale = regionLocale,
+)
 
 /**
  * Offline vector QR code rendered directly onto a Compose `Canvas` for 10-foot scanning
- * across a living room on 1080p and 4K televisions. Uses quiet-zone framing and high
- * contrast (`Color.White` card + `Color.Black` modules) regardless of TV dark/light mode.
+ * across a living room on 1080p and 4K televisions. Uses a standard 4-module quiet zone
+ * and high contrast (`Color.White` card + `Color.Black` modules) regardless of TV theme.
  */
 @Composable
 fun TvQrPairingCard(
@@ -937,7 +927,7 @@ fun TvQrPairingCard(
         val hints = mapOf(
             EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
             EncodeHintType.CHARACTER_SET to "UTF-8",
-            EncodeHintType.MARGIN to 1,
+            EncodeHintType.MARGIN to 4,
         )
         QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 0, 0, hints)
     }

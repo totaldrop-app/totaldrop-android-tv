@@ -80,6 +80,31 @@
     <string name="send_text_hint">اكتب النص الذي تريد إرساله أو الصقه</string>
     <string name="send_text_too_long">يمكن أن يصل النص إلى %1$s على الأكثر. أرسل النص الأطول كملف.</string>
     <string name="send_text_done">وصل النص كاملًا.</string>
+    <string name="send_waiting_accept">تحقق من الكلمات، ثم انتظر حتى يقبل المستلم.</string>
+    <string name="cancel_transfer_title">هل تريد إيقاف هذا النقل؟</string>
+    <string name="cancel_transfer_body">سيتم إبلاغ الطرف الآخر بأن النقل توقف.</string>
+    <string name="keep_going">متابعة</string>
+    <string name="draft_translation">هذه الترجمة قيد المراجعة. ساعد في تحسينها على GitHub.</string>
+    <string name="more_info">التفاصيل</string>
+    <string name="technical_detail">رسالة تقنية بالإنجليزية، لإرفاقها عند الإبلاغ عن مشكلة:</string>
+    <string name="settings">الإعدادات</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_about_body">TotalDrop مجاني ومفتوح المصدر، ويُموَّل بالتبرعات. مرخّص بموجب GPL-3.0-or-later.</string>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_privacy_body">يرى خادم الالتقاء وخادم الترحيل وخادم STUN التابع لـ Cloudflare عنوان IP الخاص بك، وكذلك الجهاز الآخر عند الاتصال المباشر (ما لم يكن وضع الخصوصية مفعّلًا). لا يرى أي منها أسماء الملفات أو محتواها أو المفاتيح. لا تحتفظ خوادمنا بأي سجلات خاصة بها، لكن Cloudflare، التي تشغّلها، تحتفظ بعيّنة من الطلبات مع عناوين IP مدة لا تقل عن 31 يومًا. تنتقل الملفات مباشرة بين الجهازين متى أمكن، وإلا فعبر خادم الترحيل؛ وهي مشفّرة بين الطرفين في الحالتين.</string>
+    <string name="settings_save">حفظ</string>
+    <string name="settings_server">خادم الالتقاء</string>
+    <string name="settings_server_help">يساعد جهازين يحملان الرمز نفسه على أن يجد أحدهما الآخر. لا يرى ملفاتك أو مفاتيحك أبدًا.</string>
+    <string name="settings_server_invalid">يجب أن يبدأ بـ wss://</string>
+    <string name="settings_server_reset">استخدام الخادم الافتراضي</string>
+    <string name="settings_version">الإصدار %1$s</string>
+    <string name="settings_words_english">تبقى الرموز وكلمات التحقق بالإنجليزية في كل اللغات، حتى يعرض جهازان بلغتين مختلفتين الكلمات نفسها.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -116,4 +141,10 @@
     <string name="cause_not_found">تعذر العثور على ملف أو مجلد. ربما نُقل أو حُذف.</string>
     <string name="cause_read_only">المجلد على قرص لا تمكن الكتابة عليه.</string>
     <string name="cause_file_changed">تغيّر ملف أثناء إرساله. أرسله مرة أخرى بعد حفظه.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

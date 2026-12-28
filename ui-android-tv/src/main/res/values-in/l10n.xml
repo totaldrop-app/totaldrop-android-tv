@@ -62,6 +62,31 @@
     <string name="send_text_hint">Ketik atau tempel teks yang ingin dikirim</string>
     <string name="send_text_too_long">Teks paling besar %1$s. Kirim teks yang lebih panjang sebagai file.</string>
     <string name="send_text_done">Teks tiba dengan utuh.</string>
+    <string name="send_waiting_accept">Periksa kata-katanya, lalu tunggu penerima menerima.</string>
+    <string name="cancel_transfer_title">Hentikan transfer ini?</string>
+    <string name="cancel_transfer_body">Pihak lain akan diberi tahu bahwa transfer dihentikan.</string>
+    <string name="keep_going">Lanjutkan</string>
+    <string name="draft_translation">Terjemahan ini sedang ditinjau. Bantu perbaiki di GitHub.</string>
+    <string name="more_info">Detail</string>
+    <string name="technical_detail">Pesan teknis dalam bahasa Inggris, untuk disertakan saat melaporkan masalah:</string>
+    <string name="settings">Setelan</string>
+    <string name="settings_about">Tentang</string>
+    <string name="settings_about_body">TotalDrop gratis dan open source, didanai oleh donasi. Berlisensi GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Privasi</string>
+    <string name="settings_privacy_body">Server pertemuan, server relai, dan server STUN Cloudflare melihat alamat IP Anda, begitu pula perangkat lain saat Anda terhubung langsung (kecuali mode privasi aktif). Tidak satu pun dari mereka melihat nama file, isi, atau kunci. Server kami tidak menyimpan log sendiri, tetapi Cloudflare, yang menjalankannya, menyimpan sampel permintaan beserta alamat IP selama sedikitnya 31 hari. File dikirim langsung antarperangkat jika memungkinkan, jika tidak melalui server relai; keduanya tetap terenkripsi end-to-end.</string>
+    <string name="settings_save">Simpan</string>
+    <string name="settings_server">Server pertemuan</string>
+    <string name="settings_server_help">Membantu dua perangkat dengan kode yang sama saling menemukan. Server ini tidak pernah melihat file atau kunci Anda.</string>
+    <string name="settings_server_invalid">Harus diawali wss://</string>
+    <string name="settings_server_reset">Gunakan default</string>
+    <string name="settings_version">Versi %1$s</string>
+    <string name="settings_words_english">Kode dan kata verifikasi selalu dalam bahasa Inggris, agar dua perangkat dengan bahasa berbeda menampilkan kata yang sama.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -98,4 +123,10 @@
     <string name="cause_not_found">File atau folder tidak ditemukan. Mungkin sudah dipindahkan atau dihapus.</string>
     <string name="cause_read_only">Folder berada di disk yang tidak bisa ditulisi.</string>
     <string name="cause_file_changed">Sebuah file berubah saat sedang dikirim. Kirim lagi setelah file disimpan.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

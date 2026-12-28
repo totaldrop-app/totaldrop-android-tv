@@ -64,6 +64,31 @@
     <string name="send_text_hint">Text zum Senden eingeben oder einfügen</string>
     <string name="send_text_too_long">Ein Text darf höchstens %1$s groß sein. Senden Sie längere Texte als Datei.</string>
     <string name="send_text_done">Der Text ist unversehrt angekommen.</string>
+    <string name="send_waiting_accept">Prüfen Sie die Wörter und warten Sie, bis der Empfänger annimmt.</string>
+    <string name="cancel_transfer_title">Übertragung beenden?</string>
+    <string name="cancel_transfer_body">Die Gegenseite erfährt, dass die Übertragung beendet wurde.</string>
+    <string name="keep_going">Fortsetzen</string>
+    <string name="draft_translation">Diese Übersetzung wird noch geprüft. Helfen Sie auf GitHub, sie zu verbessern.</string>
+    <string name="more_info">Details</string>
+    <string name="technical_detail">Technische Meldung auf Englisch, zum Beifügen, wenn Sie ein Problem melden:</string>
+    <string name="settings">Einstellungen</string>
+    <string name="settings_about">Über</string>
+    <string name="settings_about_body">TotalDrop ist kostenlos und quelloffen und wird durch Spenden finanziert. Lizenz: GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Datenschutz</string>
+    <string name="settings_privacy_body">Der Vermittlungsserver, der Relay-Server und der STUN-Server von Cloudflare sehen Ihre IP-Adresse, bei einer direkten Verbindung auch das andere Gerät (außer im Privatsphäre-Modus). Keiner von ihnen sieht Dateinamen, Inhalte oder Schlüssel. Unsere Server speichern selbst keine Protokolle, aber Cloudflare, das sie betreibt, speichert mindestens 31 Tage lang eine Stichprobe der Anfragen mit IP-Adressen. Dateien gehen nach Möglichkeit direkt zwischen den Geräten, sonst über den Relay-Server; in beiden Fällen sind sie Ende-zu-Ende-verschlüsselt.</string>
+    <string name="settings_save">Speichern</string>
+    <string name="settings_server">Vermittlungsserver</string>
+    <string name="settings_server_help">Hilft zwei Geräten mit demselben Code, einander zu finden. Er sieht nie Ihre Dateien oder Schlüssel.</string>
+    <string name="settings_server_invalid">Muss mit wss:// beginnen</string>
+    <string name="settings_server_reset">Standard verwenden</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_words_english">Codes und Prüfwörter sind in jeder Sprache auf Englisch, damit zwei Geräte mit unterschiedlicher Sprache dieselben Wörter anzeigen.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">Eine Datei oder ein Ordner wurde nicht gefunden. Vielleicht wurde sie verschoben oder gelöscht.</string>
     <string name="cause_read_only">Der Ordner liegt auf einem Datenträger, auf den nicht geschrieben werden kann.</string>
     <string name="cause_file_changed">Eine Datei hat sich während des Sendens geändert. Senden Sie sie erneut, sobald sie gespeichert ist.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

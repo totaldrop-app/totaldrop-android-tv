@@ -64,6 +64,31 @@
     <string name="send_text_hint">Typ of plak de tekst die je wilt versturen</string>
     <string name="send_text_too_long">Een tekst mag hoogstens %1$s zijn. Verstuur een langere tekst als bestand.</string>
     <string name="send_text_done">De tekst is ongeschonden aangekomen.</string>
+    <string name="send_waiting_accept">Controleer de woorden en wacht tot de ontvanger accepteert.</string>
+    <string name="cancel_transfer_title">Deze overdracht stoppen?</string>
+    <string name="cancel_transfer_body">De andere kant krijgt te horen dat de overdracht is gestopt.</string>
+    <string name="keep_going">Doorgaan</string>
+    <string name="draft_translation">Deze vertaling wordt nagekeken. Help haar te verbeteren op GitHub.</string>
+    <string name="more_info">Details</string>
+    <string name="technical_detail">Technisch bericht in het Engels, om mee te sturen als je een probleem meldt:</string>
+    <string name="settings">Instellingen</string>
+    <string name="settings_about">Over</string>
+    <string name="settings_about_body">TotalDrop is gratis en open source, gefinancierd met donaties. Licentie: GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_body">De ontmoetingsserver, de relayserver en de STUN-server van Cloudflare zien je IP-adres, en het andere apparaat ook bij een rechtstreekse verbinding (tenzij de privacymodus aan staat). Geen van hen ziet bestandsnamen, inhoud of sleutels. Onze servers houden zelf geen logboeken bij, maar Cloudflare, dat ze draait, bewaart minstens 31 dagen een steekproef van de verzoeken met IP-adressen. Bestanden gaan waar mogelijk rechtstreeks tussen de apparaten, anders via de relayserver; in beide gevallen zijn ze end-to-end versleuteld.</string>
+    <string name="settings_save">Opslaan</string>
+    <string name="settings_server">Ontmoetingsserver</string>
+    <string name="settings_server_help">Helpt twee apparaten met dezelfde code elkaar te vinden. Hij ziet nooit je bestanden of sleutels.</string>
+    <string name="settings_server_invalid">Moet beginnen met wss://</string>
+    <string name="settings_server_reset">Standaard gebruiken</string>
+    <string name="settings_version">Versie %1$s</string>
+    <string name="settings_words_english">Codes en verificatiewoorden zijn in elke taal Engels, zodat twee apparaten in verschillende talen dezelfde woorden tonen.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -100,4 +125,10 @@
     <string name="cause_not_found">Een bestand of map is niet gevonden. Misschien is die verplaatst of verwijderd.</string>
     <string name="cause_read_only">De map staat op een schijf waarop niet geschreven kan worden.</string>
     <string name="cause_file_changed">Een bestand veranderde terwijl het werd verstuurd. Stuur het opnieuw zodra het is opgeslagen.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

@@ -62,6 +62,31 @@
     <string name="send_text_hint">যে লেখা পাঠাতে চান তা লিখুন বা পেস্ট করুন</string>
     <string name="send_text_too_long">লেখা সর্বোচ্চ %1$s হতে পারে। এর চেয়ে বড় লেখা ফাইল হিসেবে পাঠান।</string>
     <string name="send_text_done">লেখাটি সম্পূর্ণ অবস্থায় পৌঁছেছে।</string>
+    <string name="send_waiting_accept">শব্দগুলো মিলিয়ে দেখুন, তারপর প্রাপকের গ্রহণ করার জন্য অপেক্ষা করুন।</string>
+    <string name="cancel_transfer_title">এই ট্রান্সফার থামাবেন?</string>
+    <string name="cancel_transfer_body">অন্য পক্ষকে জানানো হবে যে ট্রান্সফার থেমে গেছে।</string>
+    <string name="keep_going">চালিয়ে যান</string>
+    <string name="draft_translation">এই অনুবাদটি পর্যালোচনা করা হচ্ছে। GitHub-এ এটি আরও ভালো করতে সাহায্য করুন।</string>
+    <string name="more_info">বিস্তারিত</string>
+    <string name="technical_detail">ইংরেজিতে প্রযুক্তিগত বার্তা, সমস্যা জানানোর সময় যোগ করার জন্য:</string>
+    <string name="settings">সেটিংস</string>
+    <string name="settings_about">সম্পর্কে</string>
+    <string name="settings_about_body">TotalDrop বিনামূল্যে ও ওপেন সোর্স, অনুদানে চলে। লাইসেন্স GPL-3.0-or-later।</string>
+    <string name="settings_privacy">গোপনীয়তা</string>
+    <string name="settings_privacy_body">সংযোগকারী সার্ভার, রিলে সার্ভার ও Cloudflare-এর STUN সার্ভার আপনার IP ঠিকানা দেখে, আর সরাসরি সংযোগ হলে অন্য ডিভাইসও দেখে (গোপনীয়তা মোড চালু না থাকলে)। এদের কেউই ফাইলের নাম, বিষয়বস্তু বা কী দেখে না। আমাদের সার্ভার নিজে কোনো লগ রাখে না, তবে যে Cloudflare সেগুলো চালায়, সেটি IP ঠিকানাসহ অনুরোধের একটি নমুনা অন্তত 31 দিন রাখে। সম্ভব হলে ফাইল সরাসরি ডিভাইসগুলোর মধ্যে যায়, না হলে রিলে সার্ভারের মধ্য দিয়ে; দুই ক্ষেত্রেই সেগুলো এন্ড-টু-এন্ড এনক্রিপ্টেড থাকে।</string>
+    <string name="settings_save">সেভ করুন</string>
+    <string name="settings_server">সংযোগকারী সার্ভার</string>
+    <string name="settings_server_help">একই কোডওয়ালা দুটি ডিভাইসকে একে অপরকে খুঁজে পেতে সাহায্য করে। এটি কখনও আপনার ফাইল বা কী দেখে না।</string>
+    <string name="settings_server_invalid">wss:// দিয়ে শুরু হতে হবে</string>
+    <string name="settings_server_reset">ডিফল্ট ব্যবহার করুন</string>
+    <string name="settings_version">সংস্করণ %1$s</string>
+    <string name="settings_words_english">কোড ও যাচাইয়ের শব্দ সব ভাষাতেই ইংরেজিতে থাকে, যাতে ভিন্ন ভাষার দুটি ডিভাইস একই শব্দ দেখায়।</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -98,4 +123,10 @@
     <string name="cause_not_found">একটি ফাইল বা ফোল্ডার পাওয়া যায়নি। হয়তো সরানো বা মুছে ফেলা হয়েছে।</string>
     <string name="cause_read_only">ফোল্ডারটি এমন একটি ডিস্কে আছে যেখানে লেখা যায় না।</string>
     <string name="cause_file_changed">পাঠানোর সময় একটি ফাইল বদলে গেছে। সেভ করার পর আবার পাঠান।</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

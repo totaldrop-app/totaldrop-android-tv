@@ -74,6 +74,31 @@
     <string name="send_text_hint">Wpisz lub wklej tekst do wysłania</string>
     <string name="send_text_too_long">Tekst może mieć najwyżej %1$s. Dłuższy wyślij jako plik.</string>
     <string name="send_text_done">Tekst dotarł w całości.</string>
+    <string name="send_waiting_accept">Sprawdź słowa, a potem poczekaj, aż odbiorca zaakceptuje.</string>
+    <string name="cancel_transfer_title">Zatrzymać ten transfer?</string>
+    <string name="cancel_transfer_body">Druga strona zostanie powiadomiona, że transfer został zatrzymany.</string>
+    <string name="keep_going">Kontynuuj</string>
+    <string name="draft_translation">To tłumaczenie jest w trakcie sprawdzania. Pomóż je ulepszyć na GitHubie.</string>
+    <string name="more_info">Szczegóły</string>
+    <string name="technical_detail">Komunikat techniczny po angielsku, do dołączenia przy zgłaszaniu problemu:</string>
+    <string name="settings">Ustawienia</string>
+    <string name="settings_about">O aplikacji</string>
+    <string name="settings_about_body">TotalDrop jest darmowy i ma otwarte źródła, a utrzymuje się z darowizn. Licencja GPL-3.0-or-later.</string>
+    <string name="settings_privacy">Prywatność</string>
+    <string name="settings_privacy_body">Serwer spotkań, serwer pośredniczący i serwer STUN Cloudflare widzą twój adres IP, podobnie jak drugie urządzenie przy połączeniu bezpośrednim (chyba że włączony jest tryb prywatności). Żaden z nich nie widzi nazw plików, ich zawartości ani kluczy. Nasze serwery same nie prowadzą logów, ale obsługujący je Cloudflare przechowuje próbkę żądań z adresami IP przez co najmniej 31 dni. Pliki trafiają bezpośrednio między urządzeniami, gdy to możliwe, a w przeciwnym razie przez serwer pośredniczący; w obu przypadkach są szyfrowane end-to-end.</string>
+    <string name="settings_save">Zapisz</string>
+    <string name="settings_server">Serwer spotkań</string>
+    <string name="settings_server_help">Pomaga dwóm urządzeniom z tym samym kodem odnaleźć się nawzajem. Nigdy nie widzi twoich plików ani kluczy.</string>
+    <string name="settings_server_invalid">Musi zaczynać się od wss://</string>
+    <string name="settings_server_reset">Użyj domyślnego</string>
+    <string name="settings_version">Wersja %1$s</string>
+    <string name="settings_words_english">Kody i słowa weryfikacyjne są zawsze po angielsku, aby dwa urządzenia w różnych językach pokazywały te same słowa.</string>
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_tb">%1$s TB</string>
+    <string name="size_pb">%1$s PB</string>
     <!-- status.json critical gate: English fallback until reviewed -->
     <string name="verification_title">Verification words</string>
     <!-- status.json critical gate: English fallback until reviewed -->
@@ -110,4 +135,10 @@
     <string name="cause_not_found">Nie znaleziono pliku lub folderu. Mógł zostać przeniesiony albo usunięty.</string>
     <string name="cause_read_only">Folder znajduje się na dysku, na którym nie można zapisywać.</string>
     <string name="cause_file_changed">Plik zmienił się podczas wysyłania. Wyślij go ponownie po zapisaniu.</string>
+    <bool name="fallback_receive_accept">true</bool>
+    <bool name="fallback_receive_decline">true</bool>
+    <bool name="fallback_verification_title">true</bool>
+    <bool name="fallback_verification_hint">true</bool>
+    <bool name="fallback_error_wrong_code">true</bool>
+    <bool name="fallback_error_invalid_offer">true</bool>
 </resources>

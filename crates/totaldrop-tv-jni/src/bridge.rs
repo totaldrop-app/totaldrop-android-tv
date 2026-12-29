@@ -632,12 +632,20 @@ pub fn dispose_stopper(stopper_id: u64) {
 
 /// Removes an unused prepared send session from [`HandleRegistry`], releasing its mailbox reservation.
 pub fn dispose_send_session(session_id: u64) {
-    let _ = REGISTRY.take_send(session_id);
+    if let Some(send) = REGISTRY.take_send(session_id) {
+        // Enter `RUNTIME` so any held port mapping can spawn its release packets (#502).
+        let _guard = RUNTIME.enter();
+        drop(send);
+    }
 }
 
 /// Removes an unanswered incoming offer from [`HandleRegistry`].
 pub fn dispose_offer(offer_id: u64) {
-    let _ = REGISTRY.take_offer(offer_id);
+    if let Some(offer) = REGISTRY.take_offer(offer_id) {
+        // Enter `RUNTIME` so `Mapping::drop` can spawn UPnP delete and PCP/NAT-PMP release (#502).
+        let _guard = RUNTIME.enter();
+        drop(offer);
+    }
 }
 
 /// Prepares a file/folder send session and returns its opaque handle and transfer code.
@@ -759,6 +767,11 @@ where
         return;
     };
     let Some(stop) = REGISTRY.get_stopper(stopper_id) else {
+        {
+            // Enter `RUNTIME` so any held port mapping can spawn its release packets (#502).
+            let _guard = RUNTIME.enter();
+            drop(prepared);
+        }
         emit_terminal(&cb, Err(TvTransferError::other("invalid stopper handle")));
         return;
     };
@@ -829,6 +842,11 @@ where
         return;
     };
     let Some(stop) = REGISTRY.get_stopper(stopper_id) else {
+        {
+            // Enter `RUNTIME` so `Mapping::drop` can spawn UPnP delete and PCP/NAT-PMP release (#502).
+            let _guard = RUNTIME.enter();
+            drop(incoming);
+        }
         emit_terminal(&cb, Err(TvTransferError::other("invalid stopper handle")));
         return;
     };
@@ -880,6 +898,11 @@ where
         return;
     };
     let Some(stop) = REGISTRY.get_stopper(stopper_id) else {
+        {
+            // Enter `RUNTIME` so `Mapping::drop` can spawn UPnP delete and PCP/NAT-PMP release (#502).
+            let _guard = RUNTIME.enter();
+            drop(incoming);
+        }
         emit_terminal(&cb, Err(TvTransferError::other("invalid stopper handle")));
         return;
     };

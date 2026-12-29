@@ -33,4 +33,7 @@
     <string name="tv_settings_saved">Ayarlar kaydedildi.</string>
     <string name="tv_hide_details">Ayrıntıları gizle</string>
     <string name="tv_received_text_label">Alınan metin</string>
+    <string name="tv_receive_close_text_title">Bu metin kapatılsın mı?</string>
+    <string name="tv_receive_close_text_body">Aktarım tamamlandı. Kapatıldığında bu metin ekrandan silinir; bu TV\'ye kaydedilmez.</string>
+    <string name="tv_receive_close_text_confirm">Kapat</string>
 </resources>

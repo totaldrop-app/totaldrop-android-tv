@@ -37,4 +37,7 @@
     <string name="tv_settings_saved">Settings saved.</string>
     <string name="tv_hide_details">Hide details</string>
     <string name="tv_received_text_label">Received text</string>
+    <string name="tv_receive_close_text_title">Close this text?</string>
+    <string name="tv_receive_close_text_body">The transfer is finished. Closing removes this text from the screen, and it is not saved on this TV.</string>
+    <string name="tv_receive_close_text_confirm">Close</string>
 </resources>

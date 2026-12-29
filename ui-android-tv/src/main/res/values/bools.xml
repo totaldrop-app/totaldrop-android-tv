@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The TotalDrop Contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- True when TV-local strings.xml falls back to English (en and non-tr locales);
+         drives LayoutDirection.Ltr and English TalkBack voice via TvSafeText. -->
+    <bool name="tv_local_strings_english">true</bool>
+</resources>

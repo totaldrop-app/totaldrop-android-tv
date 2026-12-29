@@ -172,4 +172,56 @@ class TvL10nResourcesTest {
             }
         }
     }
+
+    @Test
+    fun `tv local english fallback bools and close text strings exist in values and values-tr`() {
+        val resDir = resolveResDir()
+        val factory = DocumentBuilderFactory.newInstance()
+
+        val expectedBoolByDir = mapOf(
+            "values" to "true",
+            "values-tr" to "false",
+        )
+        for ((dir, expected) in expectedBoolByDir) {
+            val boolsXml = File(resDir, "$dir/bools.xml")
+            assertTrue("Missing ${boolsXml.path}", boolsXml.isFile)
+            val doc = factory.newDocumentBuilder().parse(boolsXml)
+            val bools = doc.getElementsByTagName("bool")
+            val byName = mutableMapOf<String, String>()
+            for (i in 0 until bools.length) {
+                val node = bools.item(i)
+                val name = node.attributes?.getNamedItem("name")?.nodeValue ?: continue
+                byName[name] = node.textContent.orEmpty().trim()
+            }
+            assertEquals(
+                "Unexpected tv_local_strings_english in $dir/bools.xml",
+                expected,
+                byName["tv_local_strings_english"],
+            )
+        }
+
+        val requiredCloseTextKeys = listOf(
+            "tv_receive_close_text_title",
+            "tv_receive_close_text_body",
+            "tv_receive_close_text_confirm",
+        )
+        for (dir in listOf("values", "values-tr")) {
+            val stringsXml = File(resDir, "$dir/strings.xml")
+            assertTrue("Missing ${stringsXml.path}", stringsXml.isFile)
+            val doc = factory.newDocumentBuilder().parse(stringsXml)
+            val strings = doc.getElementsByTagName("string")
+            val byName = mutableMapOf<String, String>()
+            for (i in 0 until strings.length) {
+                val node = strings.item(i)
+                val name = node.attributes?.getNamedItem("name")?.nodeValue ?: continue
+                byName[name] = node.textContent.orEmpty().trim()
+            }
+            for (key in requiredCloseTextKeys) {
+                assertTrue(
+                    "Missing or blank $key in $dir/strings.xml",
+                    !byName[key].isNullOrBlank(),
+                )
+            }
+        }
+    }
 }

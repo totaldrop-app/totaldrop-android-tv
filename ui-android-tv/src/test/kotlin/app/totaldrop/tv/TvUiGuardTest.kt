@@ -30,6 +30,167 @@ class TvUiGuardTest {
     }
 
     @Test
+    fun `shouldKeepTvReceiveStopConfirm keeps dialog only for unchanged guarded stage`() {
+        assertTrue(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Connecting, TvReceiveStage.Connecting, false))
+        assertTrue(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Offered, TvReceiveStage.Offered, false))
+        assertTrue(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Transferring, TvReceiveStage.Transferring, false))
+        assertTrue(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Done, TvReceiveStage.Done, true))
+
+        // Stage changes must close the dialog immediately (including Connecting -> Offered and Transferring -> Done).
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Connecting, TvReceiveStage.Offered, false))
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Connecting, TvReceiveStage.Failed, false))
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Offered, TvReceiveStage.Transferring, false))
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Offered, TvReceiveStage.Declining, false))
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Transferring, TvReceiveStage.Done, false))
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Transferring, TvReceiveStage.Done, true))
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Transferring, TvReceiveStage.Failed, false))
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Done, TvReceiveStage.Entering, true))
+
+        // Same stage where exit confirmation does not apply.
+        assertFalse(shouldKeepTvReceiveStopConfirm(TvReceiveStage.Done, TvReceiveStage.Done, false))
+        for (stage in listOf(
+            TvReceiveStage.Entering,
+            TvReceiveStage.Declining,
+            TvReceiveStage.Declined,
+            TvReceiveStage.Failed,
+        )) {
+            assertFalse(shouldKeepTvReceiveStopConfirm(stage, stage, false))
+            assertFalse(shouldKeepTvReceiveStopConfirm(stage, stage, true))
+        }
+
+        // Null openedForStage never survives.
+        for (stage in TvReceiveStage.entries) {
+            assertFalse(shouldKeepTvReceiveStopConfirm(null, stage, false))
+            assertFalse(shouldKeepTvReceiveStopConfirm(null, stage, true))
+        }
+    }
+
+    @Test
+    fun `resolveTvReceiveBackAction handles idle, declining, and dialog toggle states`() {
+        for (stage in listOf(TvReceiveStage.Entering, TvReceiveStage.Declined, TvReceiveStage.Failed)) {
+            assertEquals(TvReceiveBackAction.PassThrough, resolveTvReceiveBackAction(stage, false, false))
+            assertEquals(TvReceiveBackAction.PassThrough, resolveTvReceiveBackAction(stage, false, true))
+        }
+        assertEquals(TvReceiveBackAction.PassThrough, resolveTvReceiveBackAction(TvReceiveStage.Done, false, false))
+        assertEquals(TvReceiveBackAction.PassThrough, resolveTvReceiveBackAction(TvReceiveStage.Done, false, true))
+
+        assertEquals(TvReceiveBackAction.Consume, resolveTvReceiveBackAction(TvReceiveStage.Declining, false, false))
+        assertEquals(TvReceiveBackAction.Consume, resolveTvReceiveBackAction(TvReceiveStage.Declining, true, true))
+
+        for (stage in listOf(TvReceiveStage.Connecting, TvReceiveStage.Offered, TvReceiveStage.Transferring)) {
+            assertEquals(TvReceiveBackAction.ShowStopConfirm, resolveTvReceiveBackAction(stage, false, false))
+            assertEquals(TvReceiveBackAction.DismissStopConfirm, resolveTvReceiveBackAction(stage, false, true))
+        }
+        assertEquals(TvReceiveBackAction.ShowStopConfirm, resolveTvReceiveBackAction(TvReceiveStage.Done, true, false))
+        assertEquals(TvReceiveBackAction.DismissStopConfirm, resolveTvReceiveBackAction(TvReceiveStage.Done, true, true))
+    }
+
+    @Test
+    fun `resolveTvReceiveStopConfirmAction re-checks live stage before acting`() {
+        assertEquals(
+            TvReceiveStopConfirmAction.DeclineOffer,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Offered,
+                currentStage = TvReceiveStage.Offered,
+                hasPendingOffer = true,
+                hasUnsavedText = false,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.DismissOnly,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Offered,
+                currentStage = TvReceiveStage.Offered,
+                hasPendingOffer = false,
+                hasUnsavedText = false,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.StopAndReset,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Connecting,
+                currentStage = TvReceiveStage.Connecting,
+                hasPendingOffer = false,
+                hasUnsavedText = false,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.StopAndReset,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Transferring,
+                currentStage = TvReceiveStage.Transferring,
+                hasPendingOffer = false,
+                hasUnsavedText = false,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.StopAndReset,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Done,
+                currentStage = TvReceiveStage.Done,
+                hasPendingOffer = false,
+                hasUnsavedText = true,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.DismissOnly,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Done,
+                currentStage = TvReceiveStage.Done,
+                hasPendingOffer = false,
+                hasUnsavedText = false,
+            ),
+        )
+
+        // Late Stop/Close clicks after stage transition must only dismiss.
+        assertEquals(
+            TvReceiveStopConfirmAction.DismissOnly,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Connecting,
+                currentStage = TvReceiveStage.Offered,
+                hasPendingOffer = true,
+                hasUnsavedText = false,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.DismissOnly,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Transferring,
+                currentStage = TvReceiveStage.Done,
+                hasPendingOffer = false,
+                hasUnsavedText = true,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.DismissOnly,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Transferring,
+                currentStage = TvReceiveStage.Done,
+                hasPendingOffer = false,
+                hasUnsavedText = false,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.DismissOnly,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = TvReceiveStage.Transferring,
+                currentStage = TvReceiveStage.Failed,
+                hasPendingOffer = false,
+                hasUnsavedText = false,
+            ),
+        )
+        assertEquals(
+            TvReceiveStopConfirmAction.DismissOnly,
+            resolveTvReceiveStopConfirmAction(
+                openedForStage = null,
+                currentStage = TvReceiveStage.Transferring,
+                hasPendingOffer = false,
+                hasUnsavedText = false,
+            ),
+        )
+    }
+
+    @Test
     fun `shouldClearCodeOnRetry clears spent codes only for WrongCode, Connect, and PeerLeft`() {
         assertTrue(shouldClearCodeOnRetry(TvErrorKind.WrongCode))
         assertTrue(shouldClearCodeOnRetry(TvErrorKind.Connect))

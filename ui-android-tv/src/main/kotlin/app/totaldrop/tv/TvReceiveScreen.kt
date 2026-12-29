@@ -44,12 +44,14 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -57,6 +59,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
@@ -72,7 +76,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class TvReceiveStage {
+internal enum class TvReceiveStage {
     Entering,
     Connecting,
     Offered,
@@ -92,6 +96,84 @@ internal fun tvReceiveNeedsExitConfirm(
     isTransferring: Boolean,
     isDoneWithUnsavedText: Boolean,
 ): Boolean = isConnecting || isOffered || isTransferring || isDoneWithUnsavedText
+
+internal enum class TvReceiveBackAction {
+    PassThrough,
+    Consume,
+    ShowStopConfirm,
+    DismissStopConfirm,
+}
+
+internal enum class TvReceiveStopConfirmAction {
+    DismissOnly,
+    DeclineOffer,
+    StopAndReset,
+}
+
+internal fun tvReceiveStageNeedsExitConfirm(
+    stage: TvReceiveStage,
+    hasUnsavedText: Boolean,
+): Boolean = tvReceiveNeedsExitConfirm(
+    isConnecting = stage == TvReceiveStage.Connecting,
+    isOffered = stage == TvReceiveStage.Offered,
+    isTransferring = stage == TvReceiveStage.Transferring,
+    isDoneWithUnsavedText = stage == TvReceiveStage.Done && hasUnsavedText,
+)
+
+/**
+ * The confirmation dialog only survives while the screen remains in the exact stage
+ * it was opened for and that stage still requires exit confirmation (so e.g.
+ * Connecting -> Offered and Transferring -> Done(text) both close the dialog).
+ */
+internal fun shouldKeepTvReceiveStopConfirm(
+    openedForStage: TvReceiveStage?,
+    currentStage: TvReceiveStage,
+    hasUnsavedText: Boolean,
+): Boolean = openedForStage != null &&
+    openedForStage == currentStage &&
+    tvReceiveStageNeedsExitConfirm(currentStage, hasUnsavedText)
+
+internal fun resolveTvReceiveBackAction(
+    stage: TvReceiveStage,
+    hasUnsavedText: Boolean,
+    showingStopConfirm: Boolean,
+): TvReceiveBackAction = when {
+    stage == TvReceiveStage.Declining -> TvReceiveBackAction.Consume
+    !tvReceiveStageNeedsExitConfirm(stage, hasUnsavedText) -> TvReceiveBackAction.PassThrough
+    showingStopConfirm -> TvReceiveBackAction.DismissStopConfirm
+    else -> TvReceiveBackAction.ShowStopConfirm
+}
+
+/**
+ * Re-evaluates the live stage at click time so a late Stop/Close press can never
+ * discard a newly arrived offer, result, error, or text.
+ */
+internal fun resolveTvReceiveStopConfirmAction(
+    openedForStage: TvReceiveStage?,
+    currentStage: TvReceiveStage,
+    hasPendingOffer: Boolean,
+    hasUnsavedText: Boolean,
+): TvReceiveStopConfirmAction {
+    if (!shouldKeepTvReceiveStopConfirm(openedForStage, currentStage, hasUnsavedText)) {
+        return TvReceiveStopConfirmAction.DismissOnly
+    }
+    return when (currentStage) {
+        TvReceiveStage.Offered -> if (hasPendingOffer) {
+            TvReceiveStopConfirmAction.DeclineOffer
+        } else {
+            TvReceiveStopConfirmAction.DismissOnly
+        }
+        TvReceiveStage.Connecting,
+        TvReceiveStage.Transferring,
+        -> TvReceiveStopConfirmAction.StopAndReset
+        TvReceiveStage.Done -> if (hasUnsavedText) {
+            TvReceiveStopConfirmAction.StopAndReset
+        } else {
+            TvReceiveStopConfirmAction.DismissOnly
+        }
+        else -> TvReceiveStopConfirmAction.DismissOnly
+    }
+}
 
 /**
  * 10-foot Android TV / Google TV Receive screen:
@@ -132,18 +214,26 @@ fun TvReceiveScreen(
     var summary by remember { mutableStateOf<TvTransferSummary?>(null) }
     var failure by remember { mutableStateOf<TvTransferError?>(null) }
     var showTechnicalDetail by remember { mutableStateOf(false) }
-    var showStopConfirm by remember { mutableStateOf(false) }
+    var stopConfirmStage by remember { mutableStateOf<TvReceiveStage?>(null) }
 
     val connectButtonFocus = remember { FocusRequester() }
     val declineButtonFocus = remember { FocusRequester() }
     val keepGoingFocus = remember { FocusRequester() }
 
-    val needsExitConfirm = tvReceiveNeedsExitConfirm(
-        isConnecting = stage == TvReceiveStage.Connecting,
-        isOffered = stage == TvReceiveStage.Offered,
-        isTransferring = stage == TvReceiveStage.Transferring,
-        isDoneWithUnsavedText = stage == TvReceiveStage.Done && summary?.text != null,
-    )
+    val hasUnsavedText = summary?.text != null
+    val needsExitConfirm = tvReceiveStageNeedsExitConfirm(stage, hasUnsavedText)
+    val activeStopConfirmStage = stopConfirmStage?.takeIf {
+        shouldKeepTvReceiveStopConfirm(it, stage, hasUnsavedText)
+    }
+    val isStopConfirmOpen = activeStopConfirmStage != null
+
+    LaunchedEffect(stage, hasUnsavedText) {
+        if (stopConfirmStage != null &&
+            !shouldKeepTvReceiveStopConfirm(stopConfirmStage, stage, hasUnsavedText)
+        ) {
+            stopConfirmStage = null
+        }
+    }
 
     // Report whether incoming App Links (#445, T19) may safely replace the input box:
     // never during active connection/transfer, pending offer, or when showing received text.
@@ -199,7 +289,7 @@ fun TvReceiveScreen(
 
     fun resetToEntering(clearCode: Boolean = false) {
         stopActiveReceive()
-        showStopConfirm = false
+        stopConfirmStage = null
         if (clearCode) {
             rawCodeInput = ""
         }
@@ -214,7 +304,7 @@ fun TvReceiveScreen(
     }
 
     fun beginDecline(incoming: TvIncomingOffer) {
-        showStopConfirm = false
+        stopConfirmStage = null
         declinedWasText = incoming.isText
         // Transition out of Offered before clearing offer so LaunchedEffect
         // never requests focus on a detached Decline button FocusRequester.
@@ -243,12 +333,15 @@ fun TvReceiveScreen(
         activeJob = declineJob
     }
 
+    // Keep enabled while the dialog opens so a quick second Back press before the dialog
+    // window gains focus dismisses the confirmation instead of finishing the activity.
     BackHandler(enabled = needsExitConfirm || stage == TvReceiveStage.Declining) {
-        if (stage == TvReceiveStage.Declining) return@BackHandler
-        if (showStopConfirm) {
-            showStopConfirm = false
-        } else {
-            showStopConfirm = true
+        when (resolveTvReceiveBackAction(stage, hasUnsavedText, isStopConfirmOpen)) {
+            TvReceiveBackAction.ShowStopConfirm -> stopConfirmStage = stage
+            TvReceiveBackAction.DismissStopConfirm -> stopConfirmStage = null
+            TvReceiveBackAction.Consume,
+            TvReceiveBackAction.PassThrough,
+            -> Unit
         }
     }
 
@@ -261,7 +354,7 @@ fun TvReceiveScreen(
         invalidCodeWarning = false
         rawCodeInput = normalized
         stopActiveReceive()
-        showStopConfirm = false
+        stopConfirmStage = null
         showTechnicalDetail = false
         activeWords = emptyList()
         val stopper = bridge.newStopper()
@@ -396,8 +489,10 @@ fun TvReceiveScreen(
                         }
 
                         // D-Pad quick digit & separator bar so users with basic 5-way remotes can start fast
-                        Text(
-                            text = stringResource(R.string.tv_receive_quick_digits),
+                        val quickDigitsLabel = tvLocalString(R.string.tv_receive_quick_digits)
+                        TvSafeText(
+                            text = quickDigitsLabel.text,
+                            isEnglishFallback = quickDigitsLabel.isEnglishFallback,
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -434,7 +529,12 @@ fun TvReceiveScreen(
                                     }
                                 },
                             ) {
-                                Text(text = stringResource(R.string.tv_receive_hyphen))
+                                val hyphenLabel = tvLocalString(R.string.tv_receive_hyphen)
+                                TvSafeText(
+                                    text = hyphenLabel.text,
+                                    isEnglishFallback = hyphenLabel.isEnglishFallback,
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
                             }
                             OutlinedButton(
                                 onClick = {
@@ -443,7 +543,12 @@ fun TvReceiveScreen(
                                     }
                                 },
                             ) {
-                                Text(text = stringResource(R.string.tv_receive_backspace))
+                                val backspaceLabel = tvLocalString(R.string.tv_receive_backspace)
+                                TvSafeText(
+                                    text = backspaceLabel.text,
+                                    isEnglishFallback = backspaceLabel.isEnglishFallback,
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
                             }
                         }
 
@@ -473,7 +578,12 @@ fun TvReceiveScreen(
                                         invalidCodeWarning = false
                                     },
                                 ) {
-                                    Text(text = stringResource(R.string.tv_receive_clear))
+                                    val clearLabel = tvLocalString(R.string.tv_receive_clear)
+                                    TvSafeText(
+                                        text = clearLabel.text,
+                                        isEnglishFallback = clearLabel.isEnglishFallback,
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
                                 }
                             }
                         }
@@ -481,6 +591,7 @@ fun TvReceiveScreen(
 
                     TvReceiveStage.Connecting -> {
                         val shownCode = isolateLtrCode(bridge.revealControls(rawCodeInput))
+                        val connectingBody = tvLocalString(R.string.tv_receive_connecting_body)
                         Text(
                             text = "${stringResource(R.string.receive_connecting)} ($shownCode)",
                             style = MaterialTheme.typography.headlineMedium,
@@ -489,8 +600,9 @@ fun TvReceiveScreen(
                                 liveRegion = LiveRegionMode.Polite
                             },
                         )
-                        Text(
-                            text = stringResource(R.string.tv_receive_connecting_body),
+                        TvSafeText(
+                            text = connectingBody.text,
+                            isEnglishFallback = connectingBody.isEnglishFallback,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -502,13 +614,15 @@ fun TvReceiveScreen(
                     TvReceiveStage.Offered -> {
                         val incoming = offer
                         if (incoming != null) {
-                            LaunchedEffect(incoming.handle) {
+                            LaunchedEffect(incoming.handle, isStopConfirmOpen) {
                                 // Focus Decline first on TV so an accidental double-tap on OK never auto-saves.
-                                // Strictly launched only while incoming != null and the Decline button is composed.
-                                declineButtonFocus.requestFocus()
+                                // Only run while incoming != null and the Stop dialog is closed.
+                                if (!isStopConfirmOpen) {
+                                    declineButtonFocus.requestFocus()
+                                }
                             }
                             val acceptLabel = if (incoming.isText) {
-                                TvCriticalText(stringResource(R.string.tv_receive_show_text), false)
+                                tvLocalString(R.string.tv_receive_show_text)
                             } else {
                                 tvCriticalString(R.string.receive_accept, R.bool.fallback_receive_accept)
                             }
@@ -544,7 +658,12 @@ fun TvReceiveScreen(
                                         tvPluralQuantity(incoming.folders),
                                         incoming.folders,
                                     )
-                                    "$base · $folderPart"
+                                    val shownFolders = if (booleanResource(R.bool.tv_local_strings_english)) {
+                                        isolateLtrCode(folderPart)
+                                    } else {
+                                        folderPart
+                                    }
+                                    "$base · $shownFolders"
                                 } else {
                                     base
                                 }
@@ -653,16 +772,20 @@ fun TvReceiveScreen(
                     }
 
                     TvReceiveStage.Declining -> {
-                        Text(
-                            text = stringResource(R.string.tv_receive_declining_title),
+                        val decliningTitle = tvLocalString(R.string.tv_receive_declining_title)
+                        val decliningBody = tvLocalString(R.string.tv_receive_declining_body)
+                        TvSafeText(
+                            text = decliningTitle.text,
+                            isEnglishFallback = decliningTitle.isEnglishFallback,
                             style = MaterialTheme.typography.headlineMedium,
                             modifier = Modifier.semantics {
                                 heading()
                                 liveRegion = LiveRegionMode.Polite
                             },
                         )
-                        Text(
-                            text = stringResource(R.string.tv_receive_declining_body),
+                        TvSafeText(
+                            text = decliningBody.text,
+                            isEnglishFallback = decliningBody.isEnglishFallback,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -695,7 +818,7 @@ fun TvReceiveScreen(
                         )
                         VerificationWordsBanner(words = activeWords)
                         TvTransferProgressBar(done = bytesDone, total = bytesTotal)
-                        OutlinedButton(onClick = { showStopConfirm = true }) {
+                        OutlinedButton(onClick = { stopConfirmStage = stage }) {
                             Text(text = stringResource(R.string.stop))
                         }
                     }
@@ -745,15 +868,19 @@ fun TvReceiveScreen(
                             }
                             if (safeText.hidden) {
                                 // TV receive screen is display-only (no copy action); avoid misleading copy instructions.
-                                Text(
-                                    text = stringResource(R.string.tv_receive_text_hidden),
+                                val hiddenNote = tvLocalString(R.string.tv_receive_text_hidden)
+                                TvSafeText(
+                                    text = hiddenNote.text,
+                                    isEnglishFallback = hiddenNote.isEnglishFallback,
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             if (safeText.short) {
-                                Text(
-                                    text = stringResource(R.string.tv_receive_text_shortened),
+                                val shortenedNote = tvLocalString(R.string.tv_receive_text_shortened)
+                                TvSafeText(
+                                    text = shortenedNote.text,
+                                    isEnglishFallback = shortenedNote.isEnglishFallback,
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -777,8 +904,10 @@ fun TvReceiveScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                             if (result.saved.isNotEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.tv_receive_saved_files),
+                                val savedLabel = tvLocalString(R.string.tv_receive_saved_files)
+                                TvSafeText(
+                                    text = savedLabel.text,
+                                    isEnglishFallback = savedLabel.isEnglishFallback,
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -835,10 +964,15 @@ fun TvReceiveScreen(
                         }
                         if (detail.isNotBlank()) {
                             OutlinedButton(onClick = { showTechnicalDetail = !showTechnicalDetail }) {
-                                Text(
-                                    text = stringResource(
-                                        if (showTechnicalDetail) R.string.tv_hide_details else R.string.more_info,
-                                    ),
+                                val toggleLabel = if (showTechnicalDetail) {
+                                    tvLocalString(R.string.tv_hide_details)
+                                } else {
+                                    TvCriticalText(stringResource(R.string.more_info), false)
+                                }
+                                TvSafeText(
+                                    text = toggleLabel.text,
+                                    isEnglishFallback = toggleLabel.isEnglishFallback,
+                                    style = MaterialTheme.typography.labelLarge,
                                 )
                             }
                             if (showTechnicalDetail) {
@@ -887,8 +1021,11 @@ fun TvReceiveScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.tv_receive_qr_title),
+                    val qrTitle = tvLocalString(R.string.tv_receive_qr_title)
+                    val qrSteps = tvLocalString(R.string.tv_receive_qr_steps)
+                    TvSafeText(
+                        text = qrTitle.text,
+                        isEnglishFallback = qrTitle.isEnglishFallback,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.semantics { heading() },
@@ -898,68 +1035,108 @@ fun TvReceiveScreen(
                         accessibilityLabel = stringResource(R.string.tv_receive_qr_a11y),
                         size = 210.dp,
                     )
-                    Text(
-                        text = stringResource(R.string.tv_receive_qr_steps),
+                    TvSafeText(
+                        text = qrSteps.text,
+                        isEnglishFallback = qrSteps.isEnglishFallback,
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
         }
 
-        if (showStopConfirm) {
-            LaunchedEffect(Unit) {
-                keepGoingFocus.requestFocus()
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f)),
-                contentAlignment = Alignment.Center,
+        if (activeStopConfirmStage != null) {
+            Dialog(
+                onDismissRequest = { stopConfirmStage = null },
+                properties = DialogProperties(
+                    dismissOnBackPress = true,
+                    dismissOnClickOutside = false,
+                ),
             ) {
+                LaunchedEffect(activeStopConfirmStage) {
+                    keepGoingFocus.requestFocus()
+                }
+                val isClosingText = activeStopConfirmStage == TvReceiveStage.Done
+                val titleText = if (isClosingText) {
+                    tvLocalString(R.string.tv_receive_close_text_title)
+                } else {
+                    TvCriticalText(stringResource(R.string.cancel_transfer_title), false)
+                }
+                val bodyText = if (isClosingText) {
+                    tvLocalString(R.string.tv_receive_close_text_body)
+                } else {
+                    TvCriticalText(stringResource(R.string.cancel_transfer_body), false)
+                }
+                val confirmText = if (isClosingText) {
+                    tvLocalString(R.string.tv_receive_close_text_confirm)
+                } else {
+                    TvCriticalText(stringResource(R.string.stop), false)
+                }
                 Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { paneTitle = titleText.text },
                     shape = RoundedCornerShape(24.dp),
                     colors = SurfaceDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        containerColor = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                    modifier = Modifier
-                        .fillMaxWidth(0.62f)
-                        .padding(24.dp),
                 ) {
                     Column(
-                        modifier = Modifier.padding(28.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.padding(32.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.cancel_transfer_title),
+                        TvSafeText(
+                            text = titleText.text,
+                            isEnglishFallback = titleText.isEnglishFallback,
                             style = MaterialTheme.typography.headlineMedium,
                             modifier = Modifier.semantics {
                                 heading()
                                 liveRegion = LiveRegionMode.Assertive
                             },
                         )
-                        Text(
-                            text = stringResource(R.string.cancel_transfer_body),
+                        TvSafeText(
+                            text = bodyText.text,
+                            isEnglishFallback = bodyText.isEnglishFallback,
                             style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Button(
-                                onClick = { showStopConfirm = false },
+                                onClick = { stopConfirmStage = null },
                                 modifier = Modifier.focusRequester(keepGoingFocus),
                             ) {
-                                Text(text = stringResource(R.string.keep_going))
+                                Text(
+                                    text = stringResource(
+                                        if (isClosingText) R.string.cancel else R.string.keep_going,
+                                    ),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                )
                             }
                             OutlinedButton(
                                 onClick = {
                                     val pending = offer
-                                    if (stage == TvReceiveStage.Offered && pending != null) {
-                                        beginDecline(pending)
-                                    } else {
-                                        resetToEntering(clearCode = true)
+                                    val action = resolveTvReceiveStopConfirmAction(
+                                        openedForStage = stopConfirmStage,
+                                        currentStage = stage,
+                                        hasPendingOffer = pending != null,
+                                        hasUnsavedText = summary?.text != null,
+                                    )
+                                    stopConfirmStage = null
+                                    when (action) {
+                                        TvReceiveStopConfirmAction.DeclineOffer -> {
+                                            if (pending != null) beginDecline(pending)
+                                        }
+                                        TvReceiveStopConfirmAction.StopAndReset -> resetToEntering(clearCode = true)
+                                        TvReceiveStopConfirmAction.DismissOnly -> Unit
                                     }
                                 },
                             ) {
-                                Text(text = stringResource(R.string.stop))
+                                TvSafeText(
+                                    text = confirmText.text,
+                                    isEnglishFallback = confirmText.isEnglishFallback,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                                )
                             }
                         }
                     }
@@ -976,10 +1153,12 @@ internal fun OversizedCodeSlots(rawInput: String) {
         .trim()
         .split(Regex("[\\s-]+"))
         .filter { it.isNotEmpty() }
+    val wordOne = tvLocalString(R.string.tv_receive_slot_word_one)
+    val wordTwo = tvLocalString(R.string.tv_receive_slot_word_two)
     val slotLabels = listOf(
         tokens.getOrNull(0) ?: "#",
-        tokens.getOrNull(1) ?: stringResource(R.string.tv_receive_slot_word_one),
-        tokens.getOrNull(2) ?: stringResource(R.string.tv_receive_slot_word_two),
+        tokens.getOrNull(1) ?: wordOne.text,
+        tokens.getOrNull(2) ?: wordTwo.text,
     ) + if (tokens.size >= 4) listOf(tokens[3]) else emptyList()
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -1006,6 +1185,12 @@ internal fun OversizedCodeSlots(rawInput: String) {
                             text = tvEnglishAnnotatedString(part),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    } else if (index in 1..2 && wordOne.isEnglishFallback) {
+                        Text(
+                            text = tvEnglishAnnotatedString(part),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
                         Text(

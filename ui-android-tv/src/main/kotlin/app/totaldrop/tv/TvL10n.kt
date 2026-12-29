@@ -190,6 +190,15 @@ internal fun tvCriticalString(resId: Int, fallbackBoolResId: Int): TvCriticalTex
     )
 
 /**
+ * Resolves a TV-local string from `values/strings.xml` / `values-tr/strings.xml`,
+ * marking non-Turkish locales as English fallback so [TvSafeText] forces LTR layout
+ * and English TalkBack pronunciation.
+ */
+@Composable
+internal fun tvLocalString(resId: Int): TvCriticalText =
+    tvCriticalString(resId, R.bool.tv_local_strings_english)
+
+/**
  * Marks text as English for TalkBack TTS pronunciation (translates to `LocaleSpan(en)`).
  */
 internal fun tvEnglishAnnotatedString(text: String): AnnotatedString =
